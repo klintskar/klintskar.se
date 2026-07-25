@@ -27,7 +27,7 @@ export default function Home() {
         <section className="grid gap-5 md:grid-cols-3">
           <a
             id="my-space"
-            href="#cv"
+            href="/my-space"
             className="rounded-2xl border border-sky-200 bg-white/75 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
           >
             <p className="text-sm font-semibold text-sky-700">MY SPACE</p>

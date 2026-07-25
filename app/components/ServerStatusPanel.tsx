@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ServiceStatus } from "../lib/server-status";
 
+
 type StatusResponse = {
   results: ServiceStatus[];
   checkedAt: number;
@@ -33,13 +34,16 @@ export default function ServerStatusPanel() {
   }, []);
 
   useEffect(() => {
-    void loadStatus();
+    const initialCheck = window.setTimeout(() => void loadStatus(), 0);
 
     const interval = window.setInterval(() => {
       void loadStatus();
     }, 60_000);
 
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearTimeout(initialCheck);
+      window.clearInterval(interval);
+    };
   }, [loadStatus]);
 
   const checkedAt = status

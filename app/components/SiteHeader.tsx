@@ -1,12 +1,12 @@
 import Link from "next/link";
 
 type SiteHeaderProps = {
-  active?: "home" | "information" | "server-status";
+  active?: "home" | "my-space" | "server-status" | "information";
 };
 
 const navigation = [
   { label: "Home", href: "/", key: "home" },
-  { label: "My space", href: "/#my-space", key: "my-space" },
+  { label: "My space", href: "/my-space", key: "my-space" },
   { label: "Server status", href: "/status", key: "server-status" },
   { label: "Information", href: "/information", key: "information" },
 ];

@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Klintskär
 
-## Getting Started
+Self-hosted Next.js website with a private My Space area, SQLite storage,
+administrator-managed accounts, and an optional local Minecraft RCON terminal.
 
-First, run the development server:
+## Requirements
+
+- A supported Node.js LTS release
+- `npm`
+- Linux `ss` command for the server-status page
+- Build tools required by native npm packages
+
+## Fresh installation
+
+Clone the repository and install the exact locked dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env` from `.env.example` and provide new secrets. Never copy
+development or production secrets into Git.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+At minimum, configure:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+APP_DATA_DIR=./data
+PASSWORD_PEPPER=
+PUBLIC_SERVER_ADDRESS=
 
-## Learn More
+INITIAL_ADMIN_USERNAME=
+INITIAL_ADMIN_PASSWORD=
+INITIAL_ADMIN_NAME=
+INITIAL_ADMIN_EMAIL=
+```
 
-To learn more about Next.js, take a look at the following resources:
+`INITIAL_ADMIN_NAME` and `INITIAL_ADMIN_EMAIL` are optional. Run the one-time
+bootstrap:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run bootstrap:admin
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The command creates the complete database schema and initial administrator.
+It does not print the password and will not overwrite an existing account.
+Remove `INITIAL_ADMIN_PASSWORD` and the other bootstrap-only values from the
+environment after the administrator has been created.
 
-## Deploy on Vercel
+Build and start:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run build
+npm start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm start` binds Next.js only to `127.0.0.1:3000`. Do not expose port 3000
+directly. A reverse proxy with HTTPS will be added for public deployment.
+
+## Create Server terminal
+
+To enable the fixed local Minecraft terminal:
+
+```env
+CREATE_SERVER_RCON_PORT=25575
+CREATE_SERVER_RCON_PASSWORD=
+CREATE_SERVER_LOG_PATH=/absolute/path/to/create-server/logs/latest.log
+```
+
+Minecraft must use the same RCON port and password. The website service user
+needs read permission for the configured log file. Do not expose the RCON port
+publicly.
+
+## Data
+
+Application data is stored under `APP_DATA_DIR`:
+
+```text
+app.db
+uploads/
+recycle-bin/
+```
+
+The data directory, environment files, databases, uploads, and secrets are
+ignored by Git. Backups and the scheduled recycle-bin cleanup are deployment
+follow-ups.
