@@ -66,7 +66,7 @@ To enable the fixed local Minecraft terminal:
 CREATE_SERVER_RCON_PORT=25575
 CREATE_SERVER_RCON_PASSWORD=
 CREATE_SERVER_LOG_PATH=/absolute/path/to/create-server/logs/latest.log
-CREATE_SERVER_START_SCRIPTS='[{"id":"start","name":"Start server","path":"/absolute/path/to/create-server/start.sh"}]'
+CREATE_SERVER_START_SCRIPTS='[{"id":"start","name":"Start server","path":"/absolute/path/to/klintskar.se/scripts/start-create-server.sh"}]'
 ```
 
 `CREATE_SERVER_START_SCRIPTS` can contain multiple scripts. Each entry needs a
@@ -83,6 +83,24 @@ detached process, so foreground Minecraft scripts such as Forge's generated
 accepted the launch; use the live log to confirm that Minecraft finished
 starting. Script paths and output are never sent to the browser. Anyone with
 access to this terminal can use its configured start-script buttons.
+
+The included `scripts/start-create-server.sh` starts the Create Server
+`run.sh` in a persistent tmux session named `create-server`. It expects the
+server at `/path/to/minecraft-server`. Install tmux and
+make the tracked launcher executable on Debian:
+
+```bash
+sudo apt install tmux
+chmod u+x scripts/start-create-server.sh
+```
+
+Open the local server console with:
+
+```bash
+tmux attach -t create-server
+```
+
+Detach without stopping Minecraft by pressing `Ctrl+B`, then `D`.
 
 Minecraft must use the same RCON port and password. The website service user
 needs read permission for the configured log file. Do not expose the RCON port
