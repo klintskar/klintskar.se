@@ -6,8 +6,10 @@ import { mustChangePassword } from "@/lib/current-user";
 import {
   canAccessTerminal,
   findTerminal,
+  getTerminalStartScripts,
 } from "@/lib/terminals";
 import RconTerminal from "@/app/components/RconTerminal";
+import ServerStartScripts from "@/app/components/ServerStartScripts";
 
 type PageProps = {
   params: Promise<{ terminalId: string }>;
@@ -33,6 +35,10 @@ export default async function TerminalPage({ params }: PageProps) {
     notFound();
   }
 
+  const startScripts = getTerminalStartScripts(terminalId).map(
+    ({ id, name }) => ({ id, name }),
+  );
+
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100">
       <div className="mx-auto max-w-6xl">
@@ -48,6 +54,12 @@ export default async function TerminalPage({ params }: PageProps) {
           History is kept only in this browser tab and clears when you leave or
           refresh.
         </p>
+        {startScripts.length > 0 && (
+          <ServerStartScripts
+            terminalId={terminal.id}
+            scripts={startScripts}
+          />
+        )}
         <RconTerminal
           terminalId={terminal.id}
           terminalName={terminal.name}

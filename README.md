@@ -66,7 +66,21 @@ To enable the fixed local Minecraft terminal:
 CREATE_SERVER_RCON_PORT=25575
 CREATE_SERVER_RCON_PASSWORD=
 CREATE_SERVER_LOG_PATH=/absolute/path/to/create-server/logs/latest.log
+CREATE_SERVER_START_SCRIPTS='[{"id":"start","name":"Start server","path":"/absolute/path/to/create-server/start.sh"}]'
 ```
+
+`CREATE_SERVER_START_SCRIPTS` can contain multiple scripts. Each entry needs a
+unique lowercase `id`, a button `name`, and an absolute `path`. For example:
+
+```env
+CREATE_SERVER_START_SCRIPTS='[{"id":"start-normal","name":"Start normally","path":"/srv/create/start.sh"},{"id":"start-safe","name":"Start safe mode","path":"/srv/create/start-safe.sh"}]'
+```
+
+The configured files must be executable by the website service account
+(`chmod u+x /path/to/script.sh`). Each script must start or hand off the server
+process and then exit within 30 seconds. Script paths and output are never sent
+to the browser. Anyone with access to this terminal can use its configured
+start-script buttons.
 
 Minecraft must use the same RCON port and password. The website service user
 needs read permission for the configured log file. Do not expose the RCON port
