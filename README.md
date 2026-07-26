@@ -77,10 +77,12 @@ CREATE_SERVER_START_SCRIPTS='[{"id":"start-normal","name":"Start normally","path
 ```
 
 The configured files must be executable by the website service account
-(`chmod u+x /path/to/script.sh`). Each script must start or hand off the server
-process and then exit within 30 seconds. Script paths and output are never sent
-to the browser. Anyone with access to this terminal can use its configured
-start-script buttons.
+(`chmod u+x /path/to/script.sh`). The website launches each script as a
+detached process, so foreground Minecraft scripts such as Forge's generated
+`run.sh` are supported. A successful response means the operating system
+accepted the launch; use the live log to confirm that Minecraft finished
+starting. Script paths and output are never sent to the browser. Anyone with
+access to this terminal can use its configured start-script buttons.
 
 Minecraft must use the same RCON port and password. The website service user
 needs read permission for the configured log file. Do not expose the RCON port

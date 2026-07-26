@@ -47,7 +47,7 @@ export async function POST(request: Request, { params }: RouteContext) {
       metadata: { terminalId, scriptId },
     });
 
-    return NextResponse.json({ message: "Start script completed." });
+    return NextResponse.json({ message: "Server launch requested." });
   } catch (error) {
     if (userId && terminalId && scriptId) {
       writeAuditEvent({

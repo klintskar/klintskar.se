@@ -39,7 +39,7 @@ export default function ServerStartScripts({
       setFailed(!response.ok);
       setMessage(
         response.ok
-          ? (data.message ?? "Start script completed.")
+          ? (data.message ?? "Server launch requested.")
           : (data.error ?? "The server action could not be completed."),
       );
     } catch {
