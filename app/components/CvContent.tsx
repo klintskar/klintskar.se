@@ -2,16 +2,19 @@ export default function CvContent() {
   return (
     <>
       <p className="text-lg leading-8 text-slate-700">
-        I am <strong>Jacob Klintskär</strong>, a programming student interested
-        in building reliable, useful software and self-hosted services.
+        I am <strong>Jacob Klintskär</strong>, a master&apos;s student at
+        Uppsala University with a strong interest in computer networks,
+        servers, and security.
       </p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         <section>
           <h2 className="text-lg font-semibold text-slate-950">About me</h2>
           <p className="mt-2 leading-7 text-slate-600">
-            Write a short introduction here: your studies, interests, and the
-            kind of work you are looking for.
+            My studies focus on networking, and I enjoy learning how systems
+            communicate, how servers are operated, and how services can be
+            protected. This website is a practical learning project where I
+            develop and run useful self-hosted services.
           </p>
         </section>
 
@@ -22,20 +25,20 @@ export default function CvContent() {
               Email:{" "}
               <a
                 className="font-medium text-sky-700 underline underline-offset-4 hover:text-sky-900"
-                href="mailto:your-email@example.com"
+                href="mailto:name@example.com"
               >
-                your-email@example.com
+                name@example.com
               </a>
             </p>
             <p>
               GitHub:{" "}
               <a
                 className="font-medium text-sky-700 underline underline-offset-4 hover:text-sky-900"
-                href="https://github.com/YOUR-GITHUB-USERNAME"
+                href="https://github.com/klintskar"
                 target="_blank"
                 rel="noreferrer"
               >
-                github.com/YOUR-GITHUB-USERNAME
+                github.com/klintskar
               </a>
             </p>
           </div>
@@ -47,9 +50,9 @@ export default function CvContent() {
           Current focus
         </h2>
         <ul className="mt-3 space-y-2 text-slate-600">
-          <li>• Programming studies at Uppsala University</li>
-          <li>• Web development with Next.js and TypeScript</li>
-          <li>• Self-hosting services on Debian</li>
+          <li>• Finishing my master&apos;s studies in networking at Uppsala University</li>
+          <li>• Learning more about servers, security, and self-hosting</li>
+          <li>• Developing and operating this website as a practical project</li>
         </ul>
       </section>
     </>
