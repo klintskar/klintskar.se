@@ -7,6 +7,9 @@ export const terminals = [
   {
     id: "create-server",
     name: "Create Server",
+    rconPortEnvironment: "CREATE_SERVER_RCON_PORT",
+    rconPasswordEnvironment: "CREATE_SERVER_RCON_PASSWORD",
+    logPathEnvironment: "CREATE_SERVER_LOG_PATH",
     startScriptsEnvironment: "CREATE_SERVER_START_SCRIPTS",
   },
 ] as const;
@@ -100,7 +103,7 @@ export function getTerminalStartScripts(
   return scripts;
 }
 
-export function canAccessTerminal(
+export function canAccessTerminalConsole(
   user: { id: string; role?: string | null },
   terminalId: string,
 ) {
@@ -125,6 +128,34 @@ export function canAccessTerminal(
   );
 }
 
+export function canAccessTerminalScript(
+  user: { id: string; role?: string | null },
+  terminalId: string,
+  scriptId: string,
+) {
+  if (!findTerminal(terminalId)) return false;
+  if (user.role === "admin") return true;
+  return Boolean(
+    database.prepare(
+      `SELECT 1 FROM terminal_script_access
+       WHERE user_id = ? AND terminal_id = ? AND script_id = ?`,
+    ).get(user.id, terminalId, scriptId),
+  );
+}
+
+export function canAccessServerTools(
+  user: { id: string; role?: string | null },
+  terminalId: string,
+) {
+  if (!findTerminal(terminalId)) return false;
+  if (user.role === "admin") return true;
+  return canAccessTerminalConsole(user, terminalId) || getTerminalStartScripts(
+    terminalId,
+  ).some(
+    (script) => canAccessTerminalScript(user, terminalId, script.id),
+  );
+}
+
 function requiredEnvironment(name: string) {
   const value = process.env[name]?.trim();
 
@@ -135,33 +166,43 @@ function requiredEnvironment(name: string) {
   return value;
 }
 
-export function getCreateServerRconConfig() {
-  const rawPort = requiredEnvironment("CREATE_SERVER_RCON_PORT");
+export function getTerminalRconConfig(terminalId: string) {
+  const terminal = findTerminal(terminalId);
+  if (!terminal) {
+    throw new Error("Terminal not found.");
+  }
+
+  const rawPort = requiredEnvironment(terminal.rconPortEnvironment);
   const port = Number(rawPort);
 
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-    throw new Error("CREATE_SERVER_RCON_PORT is invalid.");
+    throw new Error(`${terminal.rconPortEnvironment} is invalid.`);
   }
 
   return {
     host: "127.0.0.1",
     port,
-    password: requiredEnvironment("CREATE_SERVER_RCON_PASSWORD"),
+    password: requiredEnvironment(terminal.rconPasswordEnvironment),
   };
 }
 
-export async function getCreateServerLogFile() {
-  const configuredPath = requiredEnvironment("CREATE_SERVER_LOG_PATH");
+export async function getTerminalLogFile(terminalId: string) {
+  const terminal = findTerminal(terminalId);
+  if (!terminal) {
+    throw new Error("Terminal not found.");
+  }
+
+  const configuredPath = requiredEnvironment(terminal.logPathEnvironment);
 
   if (!path.isAbsolute(configuredPath) || path.extname(configuredPath) !== ".log") {
-    throw new Error("CREATE_SERVER_LOG_PATH must be an absolute .log path.");
+    throw new Error(`${terminal.logPathEnvironment} must be an absolute .log path.`);
   }
 
   const resolvedPath = await realpath(configuredPath);
   const fileInfo = await stat(resolvedPath);
 
   if (!fileInfo.isFile()) {
-    throw new Error("CREATE_SERVER_LOG_PATH is not a regular file.");
+    throw new Error(`${terminal.logPathEnvironment} is not a regular file.`);
   }
 
   return { path: resolvedPath, size: fileInfo.size };

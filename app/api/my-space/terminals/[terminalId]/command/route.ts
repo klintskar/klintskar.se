@@ -5,9 +5,9 @@ import { requireMySpaceUser } from "@/lib/current-user";
 import { executeMinecraftRconCommand } from "@/lib/minecraft-rcon";
 import { isTrustedMySpaceRequest } from "@/lib/request-security";
 import {
-  canAccessTerminal,
+  canAccessTerminalConsole,
   findTerminal,
-  getCreateServerRconConfig,
+  getTerminalRconConfig,
 } from "@/lib/terminals";
 
 export const runtime = "nodejs";
@@ -33,7 +33,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     userId = user.id;
     ({ terminalId } = await params);
 
-    if (!findTerminal(terminalId) || !canAccessTerminal(user, terminalId)) {
+    if (!findTerminal(terminalId) || !canAccessTerminalConsole(user, terminalId)) {
       return NextResponse.json({ error: "Terminal not found." }, { status: 404 });
     }
 
@@ -53,7 +53,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     }
 
     const response = await executeMinecraftRconCommand(
-      getCreateServerRconConfig(),
+      getTerminalRconConfig(terminalId),
       command,
     );
 

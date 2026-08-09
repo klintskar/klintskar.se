@@ -1,7 +1,8 @@
 # Klintskär
 
-Self-hosted Next.js website with a private My Space area, SQLite storage,
-administrator-managed accounts, and an optional local Minecraft RCON terminal.
+Self-hosted Next.js website with a personalized My Space hub, SQLite file
+storage, administrator messaging, administrator-managed accounts, and modular
+access to local Minecraft RCON terminals and server actions.
 
 ## Requirements
 
@@ -28,7 +29,6 @@ BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
 APP_DATA_DIR=./data
 PASSWORD_PEPPER=
-PUBLIC_SERVER_ADDRESS=
 
 INITIAL_ADMIN_USERNAME=
 INITIAL_ADMIN_PASSWORD=
@@ -58,7 +58,14 @@ npm start
 `npm start` binds Next.js only to `127.0.0.1:3000`. Do not expose port 3000
 directly. A reverse proxy with HTTPS will be added for public deployment.
 
-## Create Server terminal
+## Personalized server tools
+
+Terminals are registered in `lib/terminals.ts`. Each registry entry owns the
+environment-variable names for its RCON port/password, live log, and start
+scripts, while the API routes remain generic. The current registered service is
+Create Server.
+
+### Create Server
 
 To enable the fixed local Minecraft terminal:
 
@@ -81,8 +88,9 @@ The configured files must be executable by the website service account
 detached process, so foreground Minecraft scripts such as Forge's generated
 `run.sh` are supported. A successful response means the operating system
 accepted the launch; use the live log to confirm that Minecraft finished
-starting. Script paths and output are never sent to the browser. Anyone with
-access to this terminal can use its configured start-script buttons.
+starting. Script paths and output are never sent to the browser. Non-admin
+accounts need an explicit permission for each start script; console/live-log
+access is a separate permission. Administrators inherit all permissions.
 
 The included `scripts/start-create-server.sh` starts the Create Server
 `run.sh` in a persistent tmux session named `create-server`. It expects the

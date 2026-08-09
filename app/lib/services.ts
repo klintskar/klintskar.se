@@ -1,14 +1,13 @@
 import "server-only";
 
-const publicServerAddress =
-  process.env.PUBLIC_SERVER_ADDRESS?.trim() || "Not configured";
+const publicServerAddress = "klintskar.se";
 
 export const services = [
   {
     name: "Website",
     port: 3000,
     protocol: "tcp",
-    connectAddress: publicServerAddress,
+    connectAddress: `https://${publicServerAddress}`,
   },
   {
     name: "Bilum",

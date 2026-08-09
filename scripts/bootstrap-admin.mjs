@@ -3,7 +3,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { hash } from "@node-rs/argon2";
 import Database from "better-sqlite3";
-import { databaseSchema } from "../lib/database-schema.mjs";
+import { runDatabaseMigrations } from "../lib/database-migrations.mjs";
 
 for (const environmentFile of [".env.local", ".env"]) {
   if (existsSync(environmentFile)) {
@@ -54,7 +54,7 @@ const database = new Database(path.join(dataDirectory, "app.db"));
 database.pragma("journal_mode = WAL");
 database.pragma("foreign_keys = ON");
 database.pragma("busy_timeout = 5000");
-database.exec(databaseSchema);
+runDatabaseMigrations(database);
 
 const existing = database
   .prepare(

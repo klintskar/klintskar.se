@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useLanguage } from "./LanguageRuntime";
 
 type SiteHeaderProps = {
   active?: "home" | "my-space" | "server-status" | "information";
@@ -12,6 +15,7 @@ const navigation = [
 ];
 
 export default function SiteHeader({ active }: SiteHeaderProps) {
+  const { t } = useLanguage();
   return (
     <header className="flex flex-col gap-5 border-b border-sky-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
       <Link
@@ -21,7 +25,7 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
         Klintskär<span className="text-sky-600">.</span>
       </Link>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Main navigation">
+      <nav className="flex flex-wrap gap-2 pr-12 sm:pr-0" aria-label={t("Main navigation")}>
         {navigation.map((item) => {
           const isActive = item.key === active;
 
@@ -35,7 +39,7 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
                   : "text-slate-700 hover:bg-white hover:text-sky-700 hover:shadow-sm"
               }`}
             >
-              {item.label}
+              {t(item.label)}
             </Link>
           );
         })}

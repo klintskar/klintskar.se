@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageRuntime";
 
 type TerminalLine = {
   id: number;
@@ -15,6 +16,7 @@ export default function RconTerminal({
   terminalId: string;
   terminalName: string;
 }) {
+  const { t } = useLanguage();
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [command, setCommand] = useState("");
   const [sending, setSending] = useState(false);
@@ -57,7 +59,7 @@ export default function RconTerminal({
         cursorRef.current = data.cursor;
         appendLine(
           "status",
-          `Connected to ${terminalName}. Showing new messages from now on.`,
+          t(`Connected to ${terminalName}. Showing new messages from now on.`),
         );
       }
     }
@@ -104,7 +106,7 @@ export default function RconTerminal({
       active = false;
       window.clearInterval(interval);
     };
-  }, [terminalId, terminalName]);
+  }, [t, terminalId, terminalName]);
 
   useEffect(() => {
     outputRef.current?.scrollTo({
@@ -156,14 +158,14 @@ export default function RconTerminal({
         <div>
           <h2 className="font-semibold text-slate-100">{terminalName}</h2>
           <p className="text-xs text-slate-400">
-            {connected ? "Live log connected" : "Waiting for live log"}
+            {connected ? t("Live log connected") : t("Waiting for live log")}
           </p>
         </div>
         <span
           className={`h-3 w-3 rounded-full ${
             connected ? "bg-emerald-400" : "bg-amber-400"
           }`}
-          aria-label={connected ? "Connected" : "Disconnected"}
+          aria-label={connected ? t("Connected") : t("Disconnected")}
         />
       </div>
 
@@ -173,7 +175,7 @@ export default function RconTerminal({
         aria-live="polite"
       >
         {lines.length === 0 ? (
-          <p className="text-slate-500">Connecting…</p>
+          <p className="text-slate-500">{t("Connecting…")}</p>
         ) : (
           lines.map((line) => (
             <div
@@ -190,7 +192,9 @@ export default function RconTerminal({
                         : "text-slate-200"
               }
             >
-              {line.text}
+              {line.kind === "status" || line.kind === "error"
+                ? t(line.text)
+                : line.text}
             </div>
           ))
         )}
@@ -207,7 +211,7 @@ export default function RconTerminal({
           maxLength={1_000}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Enter a Minecraft command"
+          placeholder={t("Enter a Minecraft command")}
           className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-slate-100 outline-none focus:border-cyan-500"
         />
         <button
@@ -215,7 +219,7 @@ export default function RconTerminal({
           disabled={sending || !command.trim()}
           className="rounded-lg bg-cyan-600 px-5 py-3 font-semibold text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {sending ? "Sending…" : "Send"}
+          {sending ? t("Sending…") : t("Send")}
         </button>
       </form>
     </section>

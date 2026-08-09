@@ -1,7 +1,9 @@
 import CvContent from "./components/CvContent";
 import SiteHeader from "./components/SiteHeader";
+import { getServerTranslator } from "@/lib/i18n-server";
 
-export default function Home() {
+export default async function Home() {
+  const { t } = await getServerTranslator();
   return (
     <main
       id="home"
@@ -13,13 +15,13 @@ export default function Home() {
         <section className="py-16 sm:py-24">
           <div className="max-w-3xl">
             <p className="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-sky-700">
-              Personal site and home server
+              {t("Personal site and home server")}
             </p>
             <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl">
-              Hi, I&apos;m Jacob Klintskär.
+              {t("Hi, I'm Jacob Klintskär.")}
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
-              A simple place for my work, projects, and self-hosted services.
+              {t("A simple place for my work, projects, and self-hosted services.")}
             </p>
           </div>
         </section>
@@ -30,10 +32,10 @@ export default function Home() {
             href="/my-space"
             className="rounded-2xl border border-sky-200 bg-white/75 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
           >
-            <p className="text-sm font-semibold text-sky-700">MY SPACE</p>
-            <h2 className="mt-2 text-xl font-bold">Personal services</h2>
+            <p className="text-sm font-semibold text-sky-700">{t("MY SPACE")}</p>
+            <h2 className="mt-2 text-xl font-bold">{t("Personal services")}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              File storage and private tools will live here later.
+              {t("Personal tools and access to services selected for your account.")}
             </p>
           </a>
 
@@ -42,10 +44,10 @@ export default function Home() {
             href="/status"
             className="rounded-2xl border border-sky-200 bg-white/75 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
           >
-            <p className="text-sm font-semibold text-sky-700">SERVERS</p>
-            <h2 className="mt-2 text-xl font-bold">Status dashboard</h2>
+            <p className="text-sm font-semibold text-sky-700">{t("SERVERS")}</p>
+            <h2 className="mt-2 text-xl font-bold">{t("Status dashboard")}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Game-server status and uptime will be added here.
+              {t("See current availability and connection details for my game servers and services.")}
             </p>
           </a>
 
@@ -54,10 +56,10 @@ export default function Home() {
             href="/information"
             className="rounded-2xl border border-sky-200 bg-white/75 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
           >
-            <p className="text-sm font-semibold text-sky-700">INFORMATION</p>
-            <h2 className="mt-2 text-xl font-bold">About this site</h2>
+            <p className="text-sm font-semibold text-sky-700">{t("INFORMATION")}</p>
+            <h2 className="mt-2 text-xl font-bold">{t("About this site")}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Public information, projects, and contact details.
+              {t("Public information, projects, and contact details.")}
             </p>
           </a>
         </section>
@@ -67,10 +69,10 @@ export default function Home() {
           className="my-16 rounded-3xl border border-white/80 bg-white/90 p-7 shadow-xl shadow-sky-200/50 sm:p-12"
         >
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
-            Curriculum vitae
+            {t("Curriculum vitae")}
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">
-            Profile
+            {t("Profile")}
           </h2>
 
           <div className="mt-8">

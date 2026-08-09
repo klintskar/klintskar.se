@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { ServiceStatus } from "../lib/server-status";
+import { useLanguage } from "./LanguageRuntime";
 
 
 type StatusResponse = {
@@ -11,6 +12,7 @@ type StatusResponse = {
 };
 
 export default function ServerStatusPanel() {
+  const { t, locale } = useLanguage();
   const [status, setStatus] = useState<StatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -47,22 +49,21 @@ export default function ServerStatusPanel() {
   }, [loadStatus]);
 
   const checkedAt = status
-    ? new Date(status.checkedAt).toLocaleTimeString()
-    : "Not checked yet";
+    ? new Date(status.checkedAt).toLocaleTimeString(locale === "sv" ? "sv-SE" : "en-GB")
+    : t("Not checked yet");
 
   return (
     <section className="rounded-3xl border border-sky-200 bg-white/90 p-7 shadow-xl shadow-sky-200/50 sm:p-12">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
-            Live status
+            {t("Live status")}
           </p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">
-            Server status
+            {t("Server status")}
           </h1>
           <p className="mt-3 text-slate-600">
-            Checks run when this page opens and refresh automatically once per
-            minute.
+            {t("Checks run when this page opens and refresh automatically once per minute.")}
           </p>
         </div>
 
@@ -72,13 +73,13 @@ export default function ServerStatusPanel() {
           disabled={loading}
           className="rounded-full bg-sky-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? "Checking..." : "Refresh status"}
+          {loading ? t("Checking...") : t("Refresh status")}
         </button>
       </div>
 
       {error && (
         <p className="mt-8 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -89,9 +90,9 @@ export default function ServerStatusPanel() {
             className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50/60 p-5"
           >
             <div>
-              <h2 className="font-semibold text-slate-950">{service.name}</h2>
+              <h2 className="font-semibold text-slate-950">{t(service.name)}</h2>
               <p className="mt-1 text-sm text-slate-500">
-                Connect: {service.connectAddress}
+                {t("Connect:")} {service.connectAddress}
               </p>
             </div>
 
@@ -102,7 +103,7 @@ export default function ServerStatusPanel() {
                 }`}
               />
               <span className={service.online ? "text-emerald-700" : "text-red-700"}>
-                {service.online ? "Online" : "Offline"}
+                {service.online ? t("Online") : t("Offline")}
               </span>
             </div>
           </div>
@@ -110,8 +111,7 @@ export default function ServerStatusPanel() {
       </div>
 
       <p className="mt-6 text-sm text-slate-500">
-        Last checked: {checkedAt}. A shared five-second cooldown prevents
-        repeated port checks from many visitors.
+        {t("Last checked:")} {checkedAt}{t(". A shared five-second cooldown prevents repeated port checks from many visitors.")}
       </p>
     </section>
   );

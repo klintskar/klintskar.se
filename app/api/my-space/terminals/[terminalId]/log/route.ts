@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 import { accessErrorResponse } from "@/lib/api-errors";
 import { requireMySpaceUser } from "@/lib/current-user";
 import {
-  canAccessTerminal,
+  canAccessTerminalConsole,
   findTerminal,
-  getCreateServerLogFile,
+  getTerminalLogFile,
 } from "@/lib/terminals";
 import { writeAuditEvent } from "@/lib/audit-log";
 
@@ -23,12 +23,12 @@ export async function GET(request: Request, { params }: RouteContext) {
     const user = await requireMySpaceUser();
     const { terminalId } = await params;
 
-    if (!findTerminal(terminalId) || !canAccessTerminal(user, terminalId)) {
+    if (!findTerminal(terminalId) || !canAccessTerminalConsole(user, terminalId)) {
       return NextResponse.json({ error: "Terminal not found." }, { status: 404 });
     }
 
     const requestedCursor = new URL(request.url).searchParams.get("cursor");
-    const logFile = await getCreateServerLogFile();
+    const logFile = await getTerminalLogFile(terminalId);
 
     if (requestedCursor === "end" || requestedCursor === null) {
       writeAuditEvent({

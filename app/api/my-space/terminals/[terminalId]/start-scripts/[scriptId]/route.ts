@@ -4,7 +4,7 @@ import { accessErrorResponse } from "@/lib/api-errors";
 import { requireMySpaceUser } from "@/lib/current-user";
 import { isTrustedMySpaceRequest } from "@/lib/request-security";
 import { runTerminalStartScript } from "@/lib/server-start-scripts";
-import { canAccessTerminal, findTerminal } from "@/lib/terminals";
+import { canAccessTerminalScript, findTerminal } from "@/lib/terminals";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +30,10 @@ export async function POST(request: Request, { params }: RouteContext) {
     userId = user.id;
     ({ terminalId, scriptId } = await params);
 
-    if (!findTerminal(terminalId) || !canAccessTerminal(user, terminalId)) {
+    if (
+      !findTerminal(terminalId) ||
+      !canAccessTerminalScript(user, terminalId, scriptId)
+    ) {
       return NextResponse.json({ error: "Server not found." }, { status: 404 });
     }
 
