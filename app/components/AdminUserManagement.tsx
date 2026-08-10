@@ -11,6 +11,7 @@ type ManagedUser = {
   role: string | null;
   created_at: number;
   must_change_password: number;
+  cosycrafts_access: number;
 };
 
 type AuditEvent = {
@@ -53,6 +54,10 @@ const auditActionLabels: Record<string, string> = {
   "terminal.command": "Server command sent",
   "terminal.script": "Server script started",
   "message.send": "Message sent",
+  "admin.cosycrafts_access.update": "CosyCrafts access updated",
+  "cosycrafts.product.create": "CosyCrafts product created",
+  "cosycrafts.product.update": "CosyCrafts product updated",
+  "cosycrafts.product.delete": "CosyCrafts product deleted",
 };
 
 export default function AdminUserManagement({
@@ -300,6 +305,23 @@ export default function AdminUserManagement({
     setTerminalAccessUser(null);
   }
 
+  async function setCosyCraftsAccess(user: ManagedUser, granted: boolean) {
+    setWorking(true);
+    setMessage("");
+    const response = await fetch(`/api/my-space/admin/users/${user.id}/cosycrafts-access`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "x-my-space-request": "1" },
+      body: JSON.stringify({ granted }),
+    });
+    const data = (await response.json()) as { error?: string };
+    if (!response.ok) setMessage(data.error ?? "Unable to update CosyCrafts access.");
+    else {
+      setMessage(granted ? `Granted CosyCrafts access to ${user.username}.` : `Removed CosyCrafts access from ${user.username}.`);
+      await loadUsers();
+    }
+    setWorking(false);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex gap-2 rounded-2xl border border-emerald-200 bg-white p-2" role="tablist" aria-label={t("Administration sections")}>
@@ -427,6 +449,16 @@ export default function AdminUserManagement({
                       className="w-fit rounded-xl border border-cyan-200 px-4 py-2 text-sm font-semibold text-cyan-700 hover:bg-cyan-50"
                     >
                       {t("Server access")}
+                    </button>
+                  )}
+                  {user.role !== "admin" && (
+                    <button
+                      type="button"
+                      disabled={working}
+                      onClick={() => void setCosyCraftsAccess(user, user.cosycrafts_access !== 1)}
+                      className={`w-fit rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 ${user.cosycrafts_access === 1 ? "border-pink-300 bg-pink-50 text-pink-800 hover:bg-pink-100" : "border-pink-200 text-pink-700 hover:bg-pink-50"}`}
+                    >
+                      {t(user.cosycrafts_access === 1 ? "Remove CosyCrafts access" : "Grant CosyCrafts access")}
                     </button>
                   )}
                 {user.id !== currentUserId && user.role !== "admin" && (

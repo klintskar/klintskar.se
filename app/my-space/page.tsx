@@ -9,6 +9,7 @@ import { canAccessServerTools, terminals } from "@/lib/terminals";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getServerTranslator } from "@/lib/i18n-server";
 import UnreadMessageBadge from "../components/UnreadMessageBadge";
+import { canManageCosyCrafts } from "@/lib/cosycrafts";
 
 export default async function MySpacePage() {
   const { t } = await getServerTranslator();
@@ -28,6 +29,7 @@ export default async function MySpacePage() {
     canAccessServerTools(session.user, terminal.id),
   );
   const unreadMessages = getUnreadMessageCount(session.user);
+  const hasCosyCraftsAccess = canManageCosyCrafts(session.user);
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-lime-100 text-slate-900">
@@ -75,6 +77,13 @@ export default async function MySpacePage() {
                   <p className="mt-2 text-sm leading-6 text-slate-400">{t("Open the console and server actions available to you.")}</p>
                 </Link>
               ))}
+              {hasCosyCraftsAccess && (
+                <Link href="/my-space/cosycrafts" className="rounded-2xl border border-pink-200 bg-gradient-to-br from-pink-50 to-rose-100 p-6 shadow-sm transition hover:-translate-y-1 hover:border-pink-400 hover:shadow-lg">
+                  <span className="text-2xl" aria-hidden="true">🧶</span>
+                  <h3 className="mt-3 text-xl font-bold text-pink-950">CosyCraftsByVera</h3>
+                  <p className="mt-2 text-sm leading-6 text-pink-800">{t("Manage products, images, prices, sizes, and stock.")}</p>
+                </Link>
+              )}
               {session.user.role === "admin" && (
                 <Link href="/my-space/admin/users" className="rounded-2xl border border-emerald-200 bg-white/90 p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg">
                   <span className="text-2xl" aria-hidden="true">⚙️</span>
