@@ -11,9 +11,9 @@ export const services = [
   },
   {
     name: "Bilum",
-    port: 17376,
+    port: 25565,
     protocol: "tcp",
-    connectAddress: `${publicServerAddress}:17376`,
+    connectAddress: `${publicServerAddress}:25565`,
   },
   {
     name: "Create Server",

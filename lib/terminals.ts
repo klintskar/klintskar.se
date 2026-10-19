@@ -5,6 +5,14 @@ import { database } from "./database";
 
 export const terminals = [
   {
+    id: "bilum-server",
+    name: "Bilum",
+    rconPortEnvironment: "BILUM_SERVER_RCON_PORT",
+    rconPasswordEnvironment: "BILUM_SERVER_RCON_PASSWORD",
+    logPathEnvironment: "BILUM_SERVER_LOG_PATH",
+    startScriptsEnvironment: "BILUM_SERVER_START_SCRIPTS",
+  },
+  {
     id: "create-server",
     name: "Create Server",
     rconPortEnvironment: "CREATE_SERVER_RCON_PORT",

@@ -62,8 +62,23 @@ directly. A reverse proxy with HTTPS will be added for public deployment.
 
 Terminals are registered in `lib/terminals.ts`. Each registry entry owns the
 environment-variable names for its RCON port/password, live log, and start
-scripts, while the API routes remain generic. The current registered service is
-Create Server.
+scripts, while the API routes remain generic. Bilum and Create Server are
+registered independently, so administrators can grant access to either server.
+
+### Bilum
+
+To enable the Bilum Minecraft terminal:
+
+```env
+BILUM_SERVER_RCON_PORT=
+BILUM_SERVER_RCON_PASSWORD=
+BILUM_SERVER_LOG_PATH=/absolute/path/to/bilum-server/logs/latest.log
+BILUM_SERVER_START_SCRIPTS='[{"id":"start","name":"Start server","path":"/absolute/path/to/bilum-server/start.sh"}]'
+```
+
+Set `BILUM_SERVER_RCON_PORT` to the RCON port from Bilum's
+`server.properties`; it is not the public game port. The public status sensor
+and connection address use TCP port `25565`.
 
 ### Create Server
 
