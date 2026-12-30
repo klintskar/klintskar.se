@@ -1,0 +1,196 @@
+import type { Locale } from "./i18n";
+
+/**
+ * Everything the home page says about Jacob. Each text is written once in
+ * English and once in Swedish, so this is the only file to change when there is
+ * a new job or project.
+ */
+export const contact = {
+  email: "name@example.com",
+  github: "https://github.com/klintskar",
+  linkedin: "https://www.linkedin.com/in/jacob-klintsk%C3%A4r-b02868296/",
+};
+
+export function getPortfolio(locale: Locale) {
+  const say = (en: string, sv: string) => (locale === "sv" ? sv : en);
+
+  return {
+    title: say(
+      "I build AI tools and run my own servers.",
+      "Jag bygger AI‑verktyg och driver mina egna servrar.",
+    ),
+    intro: say(
+      "I'm Jacob Klintskär, in my fifth and final year of a Master of Science in Engineering in Information Technology at Uppsala University. I'm doing my master thesis and graduate in summer 2027.",
+      "Jag heter Jacob Klintskär och går femte och sista året på civilingenjörsprogrammet i informationsteknologi vid Uppsala universitet. Jag gör mitt examensarbete och tar examen sommaren 2027.",
+    ),
+    emailMe: say("Email me", "Mejla mig"),
+    portrait: say("Portrait of Jacob Klintskär", "Porträtt av Jacob Klintskär"),
+
+    thesis: {
+      heading: say(
+        "Master thesis: answers about the law, with the source attached",
+        "Examensarbete: svar om lagen, med källan bifogad",
+      ),
+      where: say(
+        "With Brikka Labs, for Thermo Fisher Scientific in Uppsala",
+        "Hos Brikka Labs, för Thermo Fisher Scientific i Uppsala",
+      ),
+      short: say(
+        "An AI assistant that helps Thermo Fisher Scientific in Uppsala find and understand the regulations they follow. Done with Brikka Labs.",
+        "En AI-assistent som hjälper Thermo Fisher Scientific i Uppsala att hitta och förstå reglerna de följer. Görs hos Brikka Labs.",
+      ),
+      text: [
+        say(
+          "The team that looks after environment, health and safety has a lot of laws and regulations to follow. Working out which ones matter for a certain question takes plenty of reading by hand.",
+          "Teamet som ansvarar för miljö, hälsa och säkerhet har många lagar och regler att följa. Att ta reda på vilka som gäller för en viss fråga kräver mycket läsning för hand.",
+        ),
+        say(
+          "We are building an assistant they can ask in plain language. It finds the relevant rules, explains how they apply and shows the passages it used. People check the answer and make the decision.",
+          "Vi bygger en assistent som de kan fråga med vanligt språk. Den hittar reglerna som är relevanta, förklarar hur de gäller och visar styckena den använde. Människor kontrollerar svaret och fattar beslutet.",
+        ),
+        say(
+          "We are four students on the project. I work on finding the right rules by topic, and on making every answer traceable to its source.",
+          "Vi är fyra studenter i projektet. Jag arbetar med att hitta rätt regler utifrån ämne, och med att varje svar ska gå att spåra till sin källa.",
+        ),
+      ],
+      demo: {
+        label: say(
+          "Illustration: a question goes in, the relevant rules are found, and the answer shows its sources.",
+          "Illustration: en fråga ställs, relevanta regler hittas och svaret visar sina källor.",
+        ),
+        question: say("What applies when we store chemicals?", "Vad gäller när vi förvarar kemikalier?"),
+        finding: say("Finding the relevant rules", "Hittar relevanta regler"),
+        answer: say("These rules apply, and here is why.", "De här reglerna gäller, och här är varför."),
+        source: say("Source", "Källa"),
+      },
+    },
+
+    jobsHeading: say("Experience", "Erfarenhet"),
+    jobs: [
+      {
+        id: "decerno",
+        when: say("Jun–Aug 2025", "Jun–aug 2025"),
+        role: say("Summer intern, development and test automation", "Sommarpraktikant, utveckling och testautomatisering"),
+        place: say("Decerno, for Fastighetsbyrån", "Decerno, för Fastighetsbyrån"),
+        text: say(
+          "Built a bot that behaves like an estate agent in the test environment. It fills test offices with realistic data, so new versions can be tested under conditions close to real use.",
+          "Byggde en bot som beter sig som en mäklare i testmiljön. Den fyller testkontor med verklighetstrogen data, så att nya versioner kan testas under förhållanden som liknar verklig användning.",
+        ),
+        tech: ["TypeScript", "Playwright"],
+        link: null,
+      },
+      {
+        id: "energikontoret",
+        when: "2025",
+        role: say("AI project, saving energy in buildings", "AI-projekt, energieffektivisering i fastigheter"),
+        place: say("Energikontoret Region Örebro län, with Uppsala University", "Energikontoret Region Örebro län, med Uppsala universitet"),
+        text: say(
+          "One of five students who made an AI bot that suggests how buildings can use less energy. We built one version that looks things up in documents and one that does not, and compared them.",
+          "En av fem studenter som tog fram en AI-bot som föreslår hur fastigheter kan använda mindre energi. Vi byggde en variant som slår upp svar i dokument och en utan, och jämförde dem.",
+        ),
+        tech: ["AI", "RAG"],
+        link: {
+          label: say("Read their post on LinkedIn", "Läs deras inlägg på LinkedIn"),
+          href: "https://www.linkedin.com/posts/energikontoret-region-orebro-lan_energieffektivisering-aibot-fastigheter-ugcPost-7361687204043153408-U5rj",
+        },
+      },
+    ],
+
+    projectsHeading: say("Projects", "Projekt"),
+    server: {
+      name: say("The server you are visiting", "Servern du besöker"),
+      text: say(
+        "This page comes from a Linux computer I run myself. It also hosts game servers for my friends, a 3D map of our Minecraft world, and a server manager I develop with the help of AI.",
+        "Den här sidan kommer från en Linuxdator som jag driver själv. Där finns också spelservrar för mina vänner, en 3D-karta över vår Minecraft-värld och en serverhanterare som jag utvecklar med hjälp av AI.",
+      ),
+      tech: ["Linux", "Next.js", "TypeScript", "Python"],
+      running: say("running now", "igång nu"),
+      players: say("players online", "spelare inne"),
+      memory: say("memory in use", "minne används"),
+      status: say("See the live status", "Se status live"),
+      map: say("Explore the map", "Utforska kartan"),
+    },
+    projects: [
+      {
+        name: say("Discord bot that talks back", "Discord-bot som svarar"),
+        text: say(
+          "A bot that joins a live Discord call and talks in real time. Its personality is tuned to my friends' sense of humour.",
+          "En bot som är med i ett Discord-samtal och pratar i realtid. Personligheten är anpassad efter mina vänners humor.",
+        ),
+        tech: ["LLM", "Discord"],
+        href: null,
+      },
+      {
+        name: say("Networked game", "Nätverksspel"),
+        text: say(
+          "A game with a separate client and server that talk to each other over the network.",
+          "Ett spel med separat klient och server som pratar med varandra över nätverket.",
+        ),
+        tech: ["Python", "Arcade"],
+        href: null,
+      },
+      {
+        name: say("Reference counting in C", "Referensräkning i C"),
+        text: say(
+          "A library that keeps track of memory and frees it when nothing uses it any more.",
+          "Ett bibliotek som håller reda på minne och frigör det när inget längre använder det.",
+        ),
+        tech: ["C"],
+        href: null,
+      },
+      {
+        name: say("HTTP proxy", "HTTP-proxy"),
+        text: say(
+          "A small proxy I wrote to learn how web traffic works underneath.",
+          "En liten proxy som jag skrev för att lära mig hur webbtrafik fungerar under ytan.",
+        ),
+        tech: ["Python"],
+        href: "https://github.com/klintskar/http-proxy",
+      },
+    ],
+    seeCode: say("See the code", "Se koden"),
+
+    skillsHeading: say("What I work with", "Det jag arbetar med"),
+    skills: [
+      { name: say("Languages", "Språk"), items: ["Python", "Java", "C", "JavaScript", "TypeScript", "HTML/CSS", "Assembly", "MATLAB"] },
+      { name: say("Tools", "Verktyg"), items: ["Git", "Linux", "Playwright", "VS Code"] },
+      { name: say("Databases", "Databaser"), items: ["MySQL", "Firebase", "Cosmos DB"] },
+      {
+        name: say("Security", "Säkerhet"),
+        items: [
+          say(
+            "Several university courses and the Linux Foundation's course on the EU Cyber Resilience Act (2025)",
+            "Flera universitetskurser och Linux Foundations kurs om EU:s Cyber Resilience Act (2025)",
+          ),
+        ],
+      },
+    ],
+    educationHeading: say("Education", "Utbildning"),
+    education: {
+      when: "2022–2027",
+      name: say("Master of Science in Engineering, Information Technology", "Civilingenjör i informationsteknologi"),
+      place: say("Uppsala University", "Uppsala universitet"),
+      text: say(
+        "AI, machine learning, algorithms, databases, computer networks, software engineering and security.",
+        "AI, maskininlärning, algoritmer, databaser, datornätverk, programvaruteknik och säkerhet.",
+      ),
+    },
+
+    contactHeading: say("Say hello", "Hör av dig"),
+
+    terminal: {
+      label: say("Terminal about Jacob", "Terminal om Jacob"),
+      hint: say("Type a command, or press one below.", "Skriv ett kommando, eller tryck på ett här under."),
+      input: say("Command", "Kommando"),
+      unknown: say("command not found. Try: help", "kommandot finns inte. Prova: help"),
+      loading: say("Asking the server…", "Frågar servern…"),
+      failed: say("The server did not answer. Try again soon.", "Servern svarade inte. Försök igen snart."),
+      sudo: say("Nice try. You are not in the sudoers file.", "Bra försök. Du finns inte i sudoers-filen."),
+      online: say("online", "igång"),
+      offline: say("offline", "nere"),
+      players: say("players", "spelare"),
+    },
+  };
+}
+
+export type Portfolio = ReturnType<typeof getPortfolio>;
