@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import SiteHeader from "../components/SiteHeader";
+import PageShell from "../components/PageShell";
 import SignOutButton from "../components/SignOutButton";
 import { auth } from "@/lib/auth";
 import { mustChangePassword } from "@/lib/current-user";
@@ -9,6 +9,10 @@ import { getUnreadMessageCount } from "@/lib/messages";
 import { getServerTranslator } from "@/lib/i18n-server";
 import UnreadMessageBadge from "../components/UnreadMessageBadge";
 import { canManageCosyCrafts } from "@/lib/cosycrafts";
+import { getServerStatus } from "../lib/server-status";
+
+const tile =
+  "relative flex min-h-48 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-[#0c1626] p-6 transition hover:border-white/40 focus-visible:outline-2 focus-visible:outline-white sm:p-7";
 
 export default async function MySpacePage() {
   const { t } = await getServerTranslator();
@@ -25,65 +29,55 @@ export default async function MySpacePage() {
   }
 
   const unreadMessages = getUnreadMessageCount(session.user);
+  const running = (await getServerStatus()).results.filter((service) => service.online);
   const hasCosyCraftsAccess = canManageCosyCrafts(session.user);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-lime-100 text-slate-900">
-      <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 lg:px-10">
-        <SiteHeader active="my-space" />
-
-        <section className="py-16 sm:py-24">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
-                {t("Personalized services")}
-              </p>
-
-              <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-950">
-                {t("My Space")}
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-600">
-                {t(`Welcome ${session.user.name}.`)}
-              </p>
-            </div>
-
-            <SignOutButton />
+    <PageShell active="my-space">
+      <section className="py-14 sm:py-20">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">{t("My Space")}</h1>
+            <p className="mt-4 text-lg text-slate-300">{t(`Welcome ${session.user.name}.`)}</p>
           </div>
+          <SignOutButton />
+        </div>
 
-          <section className="mt-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">{t("Your tools")}</p>
-            <h2 className="mt-3 text-2xl font-bold">{t("Available to your account")}</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Link href="/my-space/servers" className="rounded-2xl border border-slate-800 bg-slate-950 p-6 text-white shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg">
-                <span className="text-2xl" aria-hidden="true">🖥️</span>
-                <h3 className="mt-3 text-xl font-bold">{t("Server manager")}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">{t("See which servers are running and control the ones you have access to.")}</p>
-              </Link>
-              <Link href="/my-space/messages" className="relative rounded-2xl border border-emerald-200 bg-white/90 p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg">
-                <span className="text-2xl" aria-hidden="true">💬</span>
-                <h3 className="mt-3 text-xl font-bold">{t("Messages")}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{t("Contact the administrators and read their replies.")}</p>
-                <UnreadMessageBadge initialCount={unreadMessages} />
-              </Link>
-              {hasCosyCraftsAccess && (
-                <Link href="/my-space/cosycrafts" className="rounded-2xl border border-pink-200 bg-gradient-to-br from-pink-50 to-rose-100 p-6 shadow-sm transition hover:-translate-y-1 hover:border-pink-400 hover:shadow-lg">
-                  <span className="text-2xl" aria-hidden="true">🧶</span>
-                  <h3 className="mt-3 text-xl font-bold text-pink-950">CosyCraftsByVera</h3>
-                  <p className="mt-2 text-sm leading-6 text-pink-800">{t("Manage products, images, prices, sizes, and stock.")}</p>
-                </Link>
-              )}
-              {session.user.role === "admin" && (
-                <Link href="/my-space/admin/users" className="rounded-2xl border border-emerald-200 bg-white/90 p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg">
-                  <span className="text-2xl" aria-hidden="true">⚙️</span>
-                  <h3 className="mt-3 text-xl font-bold">{t("Manage accounts")}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{t("Create accounts and manage personalized service access.")}</p>
-                </Link>
-              )}
-            </div>
-          </section>
-        </section>
-      </div>
-    </main>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Link href="/my-space/servers" className={`${tile} sm:col-span-2 lg:col-span-3 lg:min-h-64`}>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-emerald-500/45 via-sky-600/20 to-transparent" />
+            <p className="relative mb-auto flex flex-wrap gap-x-5 gap-y-2 pb-8 text-sm text-slate-200">
+              {running.map((service) => (
+                <span key={`${service.kind}-${service.name}`} className="flex items-center gap-2">
+                  <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-emerald-400" />{service.name}
+                </span>
+              ))}
+            </p>
+            <h2 className="relative text-3xl font-bold">{t("Server manager")}</h2>
+            <p className="relative mt-2 leading-7 text-slate-200">{t("See which servers are running and control the ones you have access to.")}</p>
+          </Link>
+          <Link href="/my-space/messages" className={tile}>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-sky-500/35 to-transparent" />
+            <h2 className="relative text-xl font-bold">{t("Messages")}</h2>
+            <p className="relative mt-2 leading-7 text-slate-300">{t("Contact the administrators and read their replies.")}</p>
+            <UnreadMessageBadge initialCount={unreadMessages} />
+          </Link>
+          {session.user.role === "admin" && (
+            <Link href="/my-space/admin/users" className={tile}>
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-indigo-500/35 to-transparent" />
+              <h2 className="relative text-xl font-bold">{t("Manage accounts")}</h2>
+              <p className="relative mt-2 leading-7 text-slate-300">{t("Create accounts and manage personalized service access.")}</p>
+            </Link>
+          )}
+          {hasCosyCraftsAccess && (
+            <Link href="/my-space/cosycrafts" className={tile}>
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-pink-500/45 to-transparent" />
+              <h2 className="relative text-xl font-bold">CosyCraftsByVera</h2>
+              <p className="relative mt-2 leading-7 text-slate-300">{t("Manage products, images, prices, sizes, and stock.")}</p>
+            </Link>
+          )}
+        </div>
+      </section>
+    </PageShell>
   );
 }

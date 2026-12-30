@@ -119,51 +119,51 @@ export default function MessagingPanel({ currentUserId, isAdmin }: { currentUser
   }
 
   const conversation = (
-    <section className="rounded-3xl border border-emerald-200 bg-white/90 p-6 shadow-lg shadow-emerald-100/60 sm:p-8">
-      <h2 className="text-2xl font-bold text-slate-950">{isAdmin ? (participantName || t("Select a conversation")) : t("Message the administrators")}</h2>
-      {!isAdmin && <p className="mt-2 text-sm leading-6 text-slate-600">{t("Every administrator can read this conversation and reply to you.")}</p>}
-      <div ref={messageList} className="mt-6 max-h-[28rem] min-h-64 space-y-3 overflow-y-auto rounded-2xl bg-emerald-50/70 p-4" aria-live="polite">
+    <section className="rounded-3xl border border-white/15 bg-[#0c1626] p-6 shadow-xl shadow-black/20 sm:p-8">
+      <h2 className="text-2xl font-bold text-white">{isAdmin ? (participantName || t("Select a conversation")) : t("Message the administrators")}</h2>
+      {!isAdmin && <p className="mt-2 text-sm leading-6 text-slate-300">{t("Every administrator can read this conversation and reply to you.")}</p>}
+      <div ref={messageList} className="mt-6 max-h-[28rem] min-h-64 space-y-3 overflow-y-auto rounded-2xl bg-[#050b14] p-4" aria-live="polite">
         {hasMore && (
-          <button type="button" onClick={() => void loadConversation(selectedUserId ?? undefined, true)} className="mx-auto block rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-700">{t("Load older messages")}</button>
+          <button type="button" onClick={() => void loadConversation(selectedUserId ?? undefined, true)} className="mx-auto block rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-emerald-300">{t("Load older messages")}</button>
         )}
-        {loading ? <p className="text-slate-500">{t("Loading messages…")}</p> : messages.length === 0 ? (
-          <p className="text-slate-500">{isAdmin && !selectedUserId ? t("Choose a user from the inbox.") : t("No messages yet.")}</p>
+        {loading ? <p className="text-slate-400">{t("Loading messages…")}</p> : messages.length === 0 ? (
+          <p className="text-slate-400">{isAdmin && !selectedUserId ? t("Choose a user from the inbox.") : t("No messages yet.")}</p>
         ) : messages.map((message) => {
           const mine = message.sender_user_id === currentUserId;
           return (
-            <article key={message.id} className={`max-w-[85%] rounded-2xl px-4 py-3 ${mine ? "ml-auto bg-emerald-600 text-white" : "bg-white text-slate-800 shadow-sm"}`}>
+            <article key={message.id} className={`max-w-[85%] rounded-2xl px-4 py-3 ${mine ? "ml-auto bg-emerald-600 text-white" : "bg-white/5 text-white shadow-sm"}`}>
               <p className="whitespace-pre-wrap break-words">{message.body}</p>
-              <p className={`mt-2 text-xs ${mine ? "text-emerald-100" : "text-slate-500"}`}>{message.sender_name} · {formatDateTime(message.created_at)}</p>
+              <p className={`mt-2 text-xs ${mine ? "text-emerald-100" : "text-slate-400"}`}>{message.sender_name} · {formatDateTime(message.created_at)}</p>
             </article>
           );
         })}
       </div>
       {(!isAdmin || selectedUserId) && (
         <form onSubmit={sendMessage} className="mt-5">
-          <label className="block text-sm font-semibold text-slate-700" htmlFor="message-draft">{t("Message")}</label>
-          <textarea id="message-draft" required maxLength={4_000} rows={4} value={draft} onChange={(event) => setDraft(event.target.value)} className="mt-2 w-full rounded-xl border border-emerald-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100" />
+          <label className="block text-sm font-semibold text-slate-200" htmlFor="message-draft">{t("Message")}</label>
+          <textarea id="message-draft" required maxLength={4_000} rows={4} value={draft} onChange={(event) => setDraft(event.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-400/20" />
           <div className="mt-3 flex items-center justify-between gap-3">
-            <span className="text-xs text-slate-500">{draft.length}/4,000</span>
+            <span className="text-xs text-slate-400">{draft.length}/4,000</span>
             <button disabled={sending || !draft.trim()} className="rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">{sending ? t("Sending…") : t("Send message")}</button>
           </div>
         </form>
       )}
-      {error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{t(error)}</p>}
+      {error && <p className="mt-4 rounded-xl bg-red-400/10 p-3 text-sm text-red-300">{t(error)}</p>}
     </section>
   );
 
   if (!isAdmin) return conversation;
   return (
     <div className="grid gap-6 lg:grid-cols-[20rem_1fr]">
-      <aside className="rounded-3xl border border-emerald-200 bg-white/90 p-4 shadow-lg shadow-emerald-100/60">
+      <aside className="rounded-3xl border border-white/15 bg-[#0c1626] p-4 shadow-xl shadow-black/20">
         <h2 className="px-2 py-2 text-xl font-bold">{t("Administrator inbox")}</h2>
-        <p className="px-2 pb-3 text-sm text-slate-600">{t("Conversations are shared by all administrators.")}</p>
+        <p className="px-2 pb-3 text-sm text-slate-300">{t("Conversations are shared by all administrators.")}</p>
         <div className="space-y-2">
-          {threads.length === 0 && !loading && <p className="px-2 py-4 text-sm text-slate-500">{t("No users have contacted the administrators.")}</p>}
+          {threads.length === 0 && !loading && <p className="px-2 py-4 text-sm text-slate-400">{t("No users have contacted the administrators.")}</p>}
           {threads.map((thread) => (
-            <button key={thread.user_id} type="button" onClick={() => void openThread(thread)} className={`relative w-full rounded-xl p-3 text-left transition ${selectedUserId === thread.user_id ? "bg-emerald-100" : "hover:bg-emerald-50"}`}>
-              <span className="block font-semibold">{thread.name}</span><span className="block text-xs text-slate-500">@{thread.username}</span>
-              <span className="mt-1 block truncate text-sm text-slate-600">{thread.last_message}</span>
+            <button key={thread.user_id} type="button" onClick={() => void openThread(thread)} className={`relative w-full rounded-xl p-3 text-left transition ${selectedUserId === thread.user_id ? "bg-emerald-400/10" : "hover:bg-white/10"}`}>
+              <span className="block font-semibold">{thread.name}</span><span className="block text-xs text-slate-400">@{thread.username}</span>
+              <span className="mt-1 block truncate text-sm text-slate-300">{thread.last_message}</span>
               {thread.unread_count > 0 && <span className="absolute right-3 top-3 min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-xs font-bold text-white" aria-label={t(`${thread.unread_count} unread`)}>{thread.unread_count}</span>}
             </button>
           ))}

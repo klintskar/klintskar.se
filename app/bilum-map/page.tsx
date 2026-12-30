@@ -22,11 +22,11 @@ export default async function BilumMapPage() {
   const link = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-[#050b14] text-white">
+    <main className="relative isolate flex flex-1 flex-col overflow-hidden bg-[#050b14] text-white">
       <div aria-hidden className="map-drift absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: "url(/bilum-map.jpg)" }} />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#050b14] via-[#050b14]/15 to-[#050b14]/75" />
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-6 sm:px-8 lg:px-10">
-        <SiteHeader active="bilum-map" dark />
+        <SiteHeader active="bilum-map" />
         <div className="mt-auto pt-64 pb-10 sm:pb-16">
           <h1 className="text-6xl font-bold tracking-tight sm:text-8xl">BILUM MAP</h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-slate-200">

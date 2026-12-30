@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "./LanguageRuntime";
 
-type SiteHeaderProps = {
-  active?: "home" | "my-space" | "server-status" | "bilum-map" | "information";
-  dark?: boolean;
-};
+export type SiteSection = "home" | "my-space" | "server-status" | "bilum-map" | "information";
 
 const navigation = [
   { label: "Home", href: "/", key: "home" },
@@ -16,19 +13,17 @@ const navigation = [
   { label: "Information", href: "/information", key: "information" },
 ];
 
-export default function SiteHeader({ active, dark }: SiteHeaderProps) {
+export default function SiteHeader({ active }: { active?: SiteSection }) {
   const { t } = useLanguage();
-  const activeClass = dark ? "bg-white text-slate-950" : "bg-sky-600 text-white shadow-sm";
-  const idleClass = dark
-    ? "text-slate-200 hover:bg-white/15 hover:text-white"
-    : "text-slate-700 hover:bg-white hover:text-sky-700 hover:shadow-sm";
+  const activeClass = "bg-white text-slate-950";
+  const idleClass = "text-slate-200 hover:bg-white/15 hover:text-white";
   return (
-    <header className={`flex flex-col gap-5 border-b pb-6 sm:flex-row sm:items-center sm:justify-between ${dark ? "border-white/15" : "border-sky-200"}`}>
+    <header className="flex flex-col gap-5 border-b border-white/15 pb-6 sm:flex-row sm:items-center sm:justify-between">
       <Link
         href="/"
-        className={`text-3xl font-bold tracking-tight ${dark ? "text-white" : "text-slate-950"}`}
+        className="text-3xl font-bold tracking-tight text-white"
       >
-        Klintskär<span className={dark ? "text-sky-400" : "text-sky-600"}>.</span>
+        Klintskär<span className="text-sky-400">.</span>
       </Link>
 
       <nav className="flex flex-wrap gap-2 pr-12 sm:pr-0" aria-label={t("Main navigation")}>

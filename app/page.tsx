@@ -1,89 +1,64 @@
+import Link from "next/link";
 import CvContent from "./components/CvContent";
-import SiteHeader from "./components/SiteHeader";
+import PageShell from "./components/PageShell";
+import { getServerStatus } from "./lib/server-status";
 import { getServerTranslator } from "@/lib/i18n-server";
+
+const tile =
+  "group relative flex min-h-56 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-[#0c1626] p-6 transition hover:border-white/40 focus-visible:outline-2 focus-visible:outline-white sm:p-7";
 
 export default async function Home() {
   const { t } = await getServerTranslator();
+  const { results } = await getServerStatus();
+  const down = results.filter((service) => !service.online).length;
+  const players = results.reduce((sum, service) => sum + (service.players ?? 0), 0);
+
   return (
-    <main
-      id="home"
-      className="min-h-screen bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-100 text-slate-900"
-    >
-      <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 lg:px-10">
-        <SiteHeader active="home" />
+    <PageShell active="home">
+      <section className="py-16 sm:py-24">
+        <h1 className="max-w-4xl text-5xl font-bold tracking-tight sm:text-7xl">
+          {t("Hi, I'm Jacob Klintskär.")}
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+          {t("A simple place for my work, projects, and self-hosted services.")}
+        </p>
+      </section>
 
-        <section className="py-16 sm:py-24">
-          <div className="max-w-3xl">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-sky-700">
-              {t("Personal site and home server")}
-            </p>
-            <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl">
-              {t("Hi, I'm Jacob Klintskär.")}
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
-              {t("A simple place for my work, projects, and self-hosted services.")}
-            </p>
-          </div>
-        </section>
-
-        <section className="grid gap-5 md:grid-cols-3">
-          <a
-            id="my-space"
-            href="/my-space"
-            className="rounded-2xl border border-sky-200 bg-white/75 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
-          >
-            <p className="text-sm font-semibold text-sky-700">{t("MY SPACE")}</p>
-            <h2 className="mt-2 text-xl font-bold">{t("Personal services")}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              {t("Personal tools and access to services selected for your account.")}
-            </p>
-          </a>
-
-          <a
-            id="server-status"
-            href="/status"
-            className="rounded-2xl border border-sky-200 bg-white/75 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
-          >
-            <p className="text-sm font-semibold text-sky-700">{t("SERVERS")}</p>
-            <h2 className="mt-2 text-xl font-bold">{t("Status dashboard")}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              {t("See current availability and connection details for my game servers and services.")}
-            </p>
-          </a>
-
-          <a
-            id="information"
-            href="/information"
-            className="rounded-2xl border border-sky-200 bg-white/75 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-md"
-          >
-            <p className="text-sm font-semibold text-sky-700">{t("INFORMATION")}</p>
-            <h2 className="mt-2 text-xl font-bold">{t("About this site")}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              {t("Public information, projects, and contact details.")}
-            </p>
-          </a>
-        </section>
-
-        <section
-          id="cv"
-          className="my-16 rounded-3xl border border-white/80 bg-white/90 p-7 shadow-xl shadow-sky-200/50 sm:p-12"
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
-            {t("Curriculum vitae")}
+      <section className="grid gap-5 md:grid-cols-3">
+        <Link href="/bilum-map" className={`${tile} md:col-span-2 md:min-h-80`}>
+          <div aria-hidden className="absolute inset-0 bg-cover bg-center transition duration-700 group-hover:scale-105 motion-reduce:transition-none" style={{ backgroundImage: "url(/bilum-map.jpg)" }} />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0c1626] via-[#0c1626]/40 to-transparent" />
+          <h2 className="relative text-3xl font-bold">{t("BILUM map")}</h2>
+          <p className="relative mt-2 max-w-md leading-7 text-slate-200">{t("Explore our Minecraft world in 3D.")}</p>
+        </Link>
+        <Link href="/status" className={tile}>
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-emerald-500/40 to-transparent" />
+          <p className="relative text-7xl leading-none font-bold tabular-nums">{players}</p>
+          <p className="relative mt-2 mb-auto text-slate-200">{t(players === 1 ? "player online" : "players online")}</p>
+          <h2 className="relative mt-5 text-xl font-bold">{t("Server status")}</h2>
+          <p className="relative mt-2 flex items-center gap-2 text-sm text-slate-300">
+            <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${down ? "bg-amber-400" : "status-pulse bg-emerald-400"}`} />
+            {t(down === 0 ? "Everything is running" : down === 1 ? "One server is down" : `${down} servers are down`)}
           </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">
-            {t("Profile")}
-          </h2>
+        </Link>
+        <Link href="/my-space" className={tile}>
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-sky-500/40 to-transparent" />
+          <h2 className="relative text-xl font-bold">{t("My space")}</h2>
+          <p className="relative mt-2 leading-7 text-slate-300">{t("Personal tools and access to services selected for your account.")}</p>
+        </Link>
+        <Link href="/information" className={`${tile} md:col-span-2`}>
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-indigo-500/40 to-transparent" />
+          <h2 className="relative text-xl font-bold">{t("About this site")}</h2>
+          <p className="relative mt-2 max-w-md leading-7 text-slate-300">{t("Public information, projects, and contact details.")}</p>
+        </Link>
+      </section>
 
-          <div className="mt-8">
-            <CvContent />
-          </div>
-        </section>
-
-        <footer className="border-t border-sky-200 py-8 text-sm text-slate-500">
-          © {new Date().getFullYear()} Klintskär
-        </footer>
-      </div>
-    </main>
+      <section id="cv" className="py-20 sm:py-28">
+        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{t("Profile")}</h2>
+        <div className="mt-8">
+          <CvContent />
+        </div>
+      </section>
+    </PageShell>
   );
 }

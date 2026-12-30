@@ -75,23 +75,23 @@ export default function ServerAccess({
   const folders = [...new Set((servers ?? []).map((server) => server.folder))].sort((a, b) => a.localeCompare(b));
 
   return (
-    <section ref={section} className="rounded-3xl border border-cyan-200 bg-cyan-50 p-5 sm:p-7">
+    <section ref={section} className="rounded-3xl border border-white/15 bg-cyan-400/10 p-5 sm:p-7">
       <h2 className="text-xl font-bold">{t(`Server access for ${username}`)}</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
+      <p className="mt-2 text-sm leading-6 text-slate-300">
         {t("Everybody who is signed in can see which servers are running. Each box gives one more permission. Restart needs both Start and Stop.")}
       </p>
-      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-600">
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-300">
         <li>{t("Console: read the log and send commands. In Minecraft that is enough to become an operator and to stop the server.")}</li>
         <li>{t("Files: change settings files. Passwords are hidden and start scripts are not included.")}</li>
         <li>{t("Backup: make backups. Only administrators can restore them.")}</li>
       </ul>
-      {problem && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{t(problem)}</p>}
+      {problem && <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{t(problem)}</p>}
       {!servers && !problem && <p className="mt-4 text-sm">{t("Loading…")}</p>}
       {servers && (
-        <div className="mt-5 overflow-x-auto rounded-xl border border-cyan-200 bg-white">
+        <div className="mt-5 overflow-x-auto rounded-xl border border-white/15 bg-white/5">
           <table className="w-full min-w-[34rem] text-sm">
             <thead>
-              <tr className="border-b border-cyan-200 text-left">
+              <tr className="border-b border-white/15 text-left">
                 <th scope="col" className="px-4 py-3">{t("Server")}</th>
                 {SERVER_PERMISSIONS.map((permission) => <th key={permission} scope="col" className="px-2 py-3 text-center">{t(names[permission])}</th>)}
               </tr>
@@ -99,9 +99,9 @@ export default function ServerAccess({
             <tbody>
               {folders.map((folder) => (
                 <Fragment key={folder}>
-                  <tr className="bg-cyan-50/70"><th scope="colgroup" colSpan={6} className="px-4 py-2 text-left font-semibold text-slate-600">{folder.replaceAll("/", " / ") || t("No longer on the computer")}</th></tr>
+                  <tr className="bg-cyan-400/10"><th scope="colgroup" colSpan={6} className="px-4 py-2 text-left font-semibold text-slate-300">{folder.replaceAll("/", " / ") || t("No longer on the computer")}</th></tr>
                   {servers.filter((server) => server.folder === folder).map((server) => (
-                    <tr key={server.id} className="border-t border-slate-100">
+                    <tr key={server.id} className="border-t border-white/15">
                       <th scope="row" className="px-4 py-2 text-left font-medium">{server.name}</th>
                       {SERVER_PERMISSIONS.map((permission) => (
                         <td key={permission} className="px-2 py-2 text-center">
@@ -130,7 +130,7 @@ export default function ServerAccess({
         <button type="button" disabled={working || !servers} onClick={() => void save()} className="rounded-xl bg-cyan-600 px-5 py-3 font-semibold text-white disabled:opacity-60">
           {working ? t("Saving…") : t("Save server access")}
         </button>
-        <button type="button" onClick={() => onClose(false)} className="rounded-xl border border-cyan-300 px-5 py-3 font-semibold">{t("Cancel")}</button>
+        <button type="button" onClick={() => onClose(false)} className="rounded-xl border border-white/15 px-5 py-3 font-semibold">{t("Cancel")}</button>
       </div>
     </section>
   );

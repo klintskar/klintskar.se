@@ -19,13 +19,13 @@ export default async function ChangePasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-lime-100 px-5 py-10 text-slate-900">
+    <main className="flex-1 relative isolate overflow-hidden bg-[#050b14] px-5 py-10 text-white"><div className="site-aurora" aria-hidden />
       <div className="mx-auto max-w-md">
         <Link
           href="/"
-          className="text-3xl font-bold tracking-tight text-slate-950"
+          className="text-3xl font-bold tracking-tight text-white"
         >
-          Klintskär<span className="text-emerald-600">.</span>
+          Klintskär<span className="text-emerald-300">.</span>
         </Link>
 
         <div className="mt-10">

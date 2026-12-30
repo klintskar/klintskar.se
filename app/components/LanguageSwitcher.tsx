@@ -49,14 +49,14 @@ export default function LanguageSwitcher({ locale }: { locale: Locale }) {
 
   return (
     <div ref={container} className="fixed right-3 top-3 z-50 sm:right-5 sm:top-5">
-      <button type="button" onClick={() => setOpen((current) => !current)} aria-haspopup="menu" aria-expanded={open} aria-label={translateText(locale, "Choose language")} className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-2 text-sm font-semibold text-slate-800 shadow-lg backdrop-blur hover:bg-white">
+      <button type="button" onClick={() => setOpen((current) => !current)} aria-haspopup="menu" aria-expanded={open} aria-label={translateText(locale, "Choose language")} className="flex items-center gap-2 rounded-full border border-white/15 bg-[#0c1626] px-3 py-2 text-sm font-semibold text-white shadow-lg hover:bg-[#16243a]">
         <span aria-hidden="true">🌐</span>
         <span className="hidden sm:inline">{locale === "sv" ? "Svenska" : "English"}</span>
       </button>
       {open && (
-        <div ref={menu} role="menu" aria-label={translateText(locale, "Language")} className="mt-2 min-w-40 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-          <button role="menuitemradio" aria-checked={locale === "sv"} type="button" disabled={saving} onClick={() => void choose("sv")} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100 ${locale === "sv" ? "bg-emerald-50 text-emerald-800" : ""}`}><span className="text-xl" aria-hidden="true">🇸🇪</span>Svenska</button>
-          <button role="menuitemradio" aria-checked={locale === "en"} type="button" disabled={saving} onClick={() => void choose("en")} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100 ${locale === "en" ? "bg-sky-50 text-sky-800" : ""}`}><span className="text-xl" aria-hidden="true">🇬🇧</span>English</button>
+        <div ref={menu} role="menu" aria-label={translateText(locale, "Language")} className="mt-2 min-w-40 rounded-2xl border border-white/15 bg-[#0c1626] p-2 text-white shadow-xl">
+          <button role="menuitemradio" aria-checked={locale === "sv"} type="button" disabled={saving} onClick={() => void choose("sv")} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-white/10 ${locale === "sv" ? "bg-emerald-400/10 text-emerald-300" : ""}`}><span className="text-xl" aria-hidden="true">🇸🇪</span>Svenska</button>
+          <button role="menuitemradio" aria-checked={locale === "en"} type="button" disabled={saving} onClick={() => void choose("en")} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-white/10 ${locale === "en" ? "bg-sky-400/10 text-sky-300" : ""}`}><span className="text-xl" aria-hidden="true">🇬🇧</span>English</button>
         </div>
       )}
     </div>

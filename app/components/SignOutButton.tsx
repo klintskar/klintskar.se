@@ -18,7 +18,7 @@ export default function SignOutButton() {
     <button
       type="button"
       onClick={() => void handleSignOut()}
-      className="rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-50"
+      className="rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:border-emerald-400 hover:bg-white/10"
     >
       {t("Sign out")}
     </button>

@@ -11,7 +11,7 @@ export default async function CosyCraftsPage() {
   const { t } = await getServerTranslator();
   const products = listCosyCraftsProducts();
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_#fce7f3,_transparent_35%),linear-gradient(135deg,#fff1f2,#fdf2f8_48%,#fbcfe8)] text-slate-900">
+    <main className="min-h-screen [color-scheme:light] bg-[radial-gradient(circle_at_top_left,_#fce7f3,_transparent_35%),linear-gradient(135deg,#fff1f2,#fdf2f8_48%,#fbcfe8)] text-slate-900">
       <div className="mx-auto max-w-7xl px-5 pt-5 sm:px-8">
         <Link href="/" className="inline-flex rounded-full border border-pink-200 bg-white/90 px-4 py-2 text-sm font-bold text-pink-900 shadow-sm hover:bg-pink-50">← {t("Back to klintskar.se")}</Link>
       </div>

@@ -25,18 +25,18 @@ export default async function AdminUsersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-emerald-50 via-green-50 to-lime-100 text-slate-900">
+    <main className="flex-1 relative isolate overflow-hidden bg-[#050b14] text-white"><div className="site-aurora" aria-hidden />
       <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
         <Link
           href="/my-space"
-          className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
+          className="text-sm font-semibold text-emerald-300 hover:text-emerald-300"
         >
           ← {t("Back to My Space")}
         </Link>
         <h1 className="mt-5 text-4xl font-bold tracking-tight">
           {t("Account management")}
         </h1>
-        <p className="mt-3 text-slate-600">
+        <p className="mt-3 text-slate-300">
           {t("Create accounts, manage personalized access, and review security events.")}
         </p>
 

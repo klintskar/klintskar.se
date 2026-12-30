@@ -266,14 +266,14 @@ export default function AdminUserManagement({
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-2 rounded-2xl border border-emerald-200 bg-white p-2" role="tablist" aria-label={t("Administration sections")}>
-        <button role="tab" aria-selected={tab === "accounts"} onClick={() => setTab("accounts")} className={`rounded-xl px-4 py-2 font-semibold ${tab === "accounts" ? "bg-emerald-600 text-white" : "text-slate-700 hover:bg-emerald-50"}`}>{t("Accounts and access")}</button>
-        <button role="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")} className={`rounded-xl px-4 py-2 font-semibold ${tab === "audit" ? "bg-emerald-600 text-white" : "text-slate-700 hover:bg-emerald-50"}`}>{t("Security audit log")}</button>
+      <div className="flex gap-2 rounded-2xl border border-white/15 bg-white/5 p-2" role="tablist" aria-label={t("Administration sections")}>
+        <button role="tab" aria-selected={tab === "accounts"} onClick={() => setTab("accounts")} className={`rounded-xl px-4 py-2 font-semibold ${tab === "accounts" ? "bg-emerald-600 text-white" : "text-slate-200 hover:bg-white/10"}`}>{t("Accounts and access")}</button>
+        <button role="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")} className={`rounded-xl px-4 py-2 font-semibold ${tab === "audit" ? "bg-emerald-600 text-white" : "text-slate-200 hover:bg-white/10"}`}>{t("Security audit log")}</button>
       </div>
 
-      <section className={`${tab === "accounts" ? "" : "hidden"} rounded-3xl border border-emerald-200 bg-white/90 p-7 shadow-xl shadow-emerald-200/50 sm:p-10`}>
+      <section className={`${tab === "accounts" ? "" : "hidden"} rounded-3xl border border-white/15 bg-[#0c1626] p-7 shadow-xl shadow-black/20 sm:p-10`}>
         <h2 className="text-2xl font-bold">{t("Create account")}</h2>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-slate-300">
           {t("The user must replace the temporary password after signing in.")}
         </p>
 
@@ -288,7 +288,7 @@ export default function AdminUserManagement({
               maxLength={100}
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-sky-200 px-4 py-3"
+              className="mt-2 w-full rounded-xl border border-white/15 px-4 py-3"
             />
           </label>
           <label className="block">
@@ -299,7 +299,7 @@ export default function AdminUserManagement({
               maxLength={30}
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-sky-200 px-4 py-3"
+              className="mt-2 w-full rounded-xl border border-white/15 px-4 py-3"
             />
           </label>
           <label className="block">
@@ -309,7 +309,7 @@ export default function AdminUserManagement({
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-sky-200 px-4 py-3"
+              className="mt-2 w-full rounded-xl border border-white/15 px-4 py-3"
             />
           </label>
           <label className="block">
@@ -321,7 +321,7 @@ export default function AdminUserManagement({
               autoComplete="new-password"
               value={temporaryPassword}
               onChange={(event) => setTemporaryPassword(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-sky-200 px-4 py-3"
+              className="mt-2 w-full rounded-xl border border-white/15 px-4 py-3"
             />
           </label>
           <button
@@ -335,23 +335,23 @@ export default function AdminUserManagement({
       </section>
 
       {message && (
-        <p className="rounded-xl border border-sky-200 bg-white p-4 text-sm">
+        <p className="rounded-xl border border-white/15 bg-white/5 p-4 text-sm">
           {t(message)}
         </p>
       )}
 
-      <section className={`${tab === "accounts" ? "" : "hidden"} rounded-3xl border border-emerald-200 bg-white/90 p-7 shadow-xl shadow-emerald-200/50 sm:p-10`}>
+      <section className={`${tab === "accounts" ? "" : "hidden"} rounded-3xl border border-white/15 bg-[#0c1626] p-7 shadow-xl shadow-black/20 sm:p-10`}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div><h2 className="text-2xl font-bold">{t("Accounts")}</h2><p className="mt-1 text-sm text-slate-600">{t("Search accounts or filter users who still have a temporary password.")}</p></div>
+          <div><h2 className="text-2xl font-bold">{t("Accounts")}</h2><p className="mt-1 text-sm text-slate-300">{t("Search accounts or filter users who still have a temporary password.")}</p></div>
           <div className="flex flex-col gap-2 sm:items-end">
-            <label className="text-sm font-semibold">{t("Search users")}<input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} className="mt-1 block rounded-xl border border-emerald-200 px-3 py-2 font-normal" /></label>
+            <label className="text-sm font-semibold">{t("Search users")}<input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} className="mt-1 block rounded-xl border border-white/15 px-3 py-2 font-normal" /></label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={temporaryOnly} onChange={(event) => setTemporaryOnly(event.target.checked)} className="accent-emerald-600" />{t("Temporary passwords only")}</label>
           </div>
         </div>
         {loading ? (
-          <p className="mt-5 text-slate-600">{t("Loading accounts…")}</p>
+          <p className="mt-5 text-slate-300">{t("Loading accounts…")}</p>
         ) : (
-          <ul className="mt-5 divide-y divide-sky-100">
+          <ul className="mt-5 divide-y divide-white/10">
             {filteredUsers.map((user) => (
               <li
                 key={user.id}
@@ -360,11 +360,11 @@ export default function AdminUserManagement({
                 <div>
                   <p className="font-semibold">
                     {user.name}{" "}
-                    <span className="font-normal text-slate-500">
+                    <span className="font-normal text-slate-400">
                       ({user.username ?? t("no username")})
                     </span>
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-400">
                     {t(user.role ?? "user")}
                     {user.must_change_password === 1
                       ? ` · ${t("temporary password")}`
@@ -380,7 +380,7 @@ export default function AdminUserManagement({
                       setEditEmail(user.email);
                       setMessage("");
                     }}
-                    className="w-fit rounded-xl border border-sky-200 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+                    className="w-fit rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-sky-300 hover:bg-white/10"
                   >
                     {t("Edit")}
                   </button>
@@ -391,7 +391,7 @@ export default function AdminUserManagement({
                         setMessage("");
                         setAccessUser(user);
                       }}
-                      className="w-fit rounded-xl border border-cyan-200 px-4 py-2 text-sm font-semibold text-cyan-700 hover:bg-cyan-50"
+                      className="w-fit rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-cyan-300 hover:bg-white/10"
                     >
                       {t("Server access")}
                     </button>
@@ -401,7 +401,7 @@ export default function AdminUserManagement({
                       type="button"
                       disabled={working}
                       onClick={() => void setCosyCraftsAccess(user, user.cosycrafts_access !== 1)}
-                      className={`w-fit rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 ${user.cosycrafts_access === 1 ? "border-pink-300 bg-pink-50 text-pink-800 hover:bg-pink-100" : "border-pink-200 text-pink-700 hover:bg-pink-50"}`}
+                      className={`w-fit rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-50 ${user.cosycrafts_access === 1 ? "border-pink-400/30 bg-pink-400/10 text-pink-300 hover:bg-white/10" : "border-pink-400/30 text-pink-300 hover:bg-white/10"}`}
                     >
                       {t(user.cosycrafts_access === 1 ? "Remove CosyCrafts access" : "Grant CosyCrafts access")}
                     </button>
@@ -414,7 +414,7 @@ export default function AdminUserManagement({
                       setResetPassword("");
                       setMessage("");
                     }}
-                    className="w-fit rounded-xl border border-sky-200 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+                    className="w-fit rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-sky-300 hover:bg-white/10"
                   >
                     {t("Reset password")}
                   </button>
@@ -427,7 +427,7 @@ export default function AdminUserManagement({
       </section>
 
       {tab === "accounts" && editUser && (
-        <section className="rounded-3xl border border-sky-200 bg-sky-50 p-7">
+        <section className="rounded-3xl border border-white/15 bg-sky-400/10 p-7">
           <h2 className="text-xl font-bold">{t("Edit")} {editUser.username}</h2>
           <form className="mt-5 grid gap-4" onSubmit={updateAccount}>
             <label>
@@ -437,7 +437,7 @@ export default function AdminUserManagement({
                 maxLength={100}
                 value={editName}
                 onChange={(event) => setEditName(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-sky-200 bg-white px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3"
               />
             </label>
             <label>
@@ -447,7 +447,7 @@ export default function AdminUserManagement({
                 type="email"
                 value={editEmail}
                 onChange={(event) => setEditEmail(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-sky-200 bg-white px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3"
               />
             </label>
             <div className="flex gap-3">
@@ -461,7 +461,7 @@ export default function AdminUserManagement({
               <button
                 type="button"
                 onClick={() => setEditUser(null)}
-                className="rounded-xl border border-sky-300 px-5 py-3 font-semibold"
+                className="rounded-xl border border-white/15 px-5 py-3 font-semibold"
               >
                 {t("Cancel")}
               </button>
@@ -483,11 +483,11 @@ export default function AdminUserManagement({
       )}
 
       {tab === "accounts" && resetUser && (
-        <section className="rounded-3xl border border-amber-200 bg-amber-50 p-7">
+        <section className="rounded-3xl border border-amber-400/30 bg-amber-400/10 p-7">
           <h2 className="text-xl font-bold">
             {t(`Reset password for ${resetUser.username}`)}
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-300">
             {t("This signs the user out and requires them to choose a new password.")}
           </p>
           <form className="mt-5 flex flex-col gap-3" onSubmit={resetAccountPassword}>
@@ -502,7 +502,7 @@ export default function AdminUserManagement({
                 autoComplete="new-password"
                 value={resetPassword}
                 onChange={(event) => setResetPassword(event.target.value)}
-                className="mt-2 w-full rounded-xl border border-amber-200 bg-white px-4 py-3"
+                className="mt-2 w-full rounded-xl border border-amber-400/30 bg-white/5 px-4 py-3"
               />
             </label>
             <div className="flex gap-3">
@@ -516,7 +516,7 @@ export default function AdminUserManagement({
               <button
                 type="button"
                 onClick={() => setResetUser(null)}
-                className="rounded-xl border border-amber-300 px-5 py-3 font-semibold"
+                className="rounded-xl border border-amber-400/30 px-5 py-3 font-semibold"
               >
                 {t("Cancel")}
               </button>
@@ -525,36 +525,36 @@ export default function AdminUserManagement({
         </section>
       )}
 
-      <section className={`${tab === "audit" ? "" : "hidden"} rounded-3xl border border-emerald-200 bg-white/90 p-7 shadow-xl shadow-emerald-200/50 sm:p-10`}>
+      <section className={`${tab === "audit" ? "" : "hidden"} rounded-3xl border border-white/15 bg-[#0c1626] p-7 shadow-xl shadow-black/20 sm:p-10`}>
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold">{t("Security audit log")}</h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-slate-300">
               {t("The latest 250 security-sensitive actions.")}
             </p>
           </div>
           <button
             type="button"
             onClick={() => void loadAuditLog()}
-            className="rounded-xl border border-sky-200 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+            className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-sky-300 hover:bg-white/10"
           >
             {t("Load log")}
           </button>
         </div>
         {auditEvents.length > 0 && (
-          <ul className="mt-5 max-h-[32rem] divide-y divide-sky-100 overflow-auto">
+          <ul className="mt-5 max-h-[32rem] divide-y divide-white/10 overflow-auto">
             {auditEvents.map((event) => (
               <li key={event.id} className="py-3 text-sm">
                 <p className="font-semibold">
                   {t(auditActionLabels[event.action] ?? event.action)} · {t(event.outcome)}
                 </p>
-                <p className="text-slate-500">
+                <p className="text-slate-400">
                   {formatDateTime(event.created_at)} · {t("actor:")}{" "}
                   {event.actor_username ?? t("system")} · {t("target:")}{" "}
                   {event.target_username ?? t("none")}
                 </p>
                 {event.metadata && (
-                  <details className="mt-1 text-xs text-slate-500">
+                  <details className="mt-1 text-xs text-slate-400">
                     <summary className="cursor-pointer font-medium">{t("Details")}</summary>
                     <p className="mt-1 break-all font-mono">{event.metadata}</p>
                   </details>
