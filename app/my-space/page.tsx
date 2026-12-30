@@ -73,11 +73,6 @@ export default async function MySpacePage() {
                   <p className="mt-2 text-sm leading-6 text-pink-800">{t("Manage products, images, prices, sizes, and stock.")}</p>
                 </Link>
               )}
-              <Link href="/my-space/security" className="rounded-2xl border border-emerald-200 bg-white/90 p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg">
-                <span className="text-2xl" aria-hidden="true">🔐</span>
-                <h3 className="mt-3 text-xl font-bold">{t("Two-step sign-in")}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{t(session.user.twoFactorEnabled ? "On. A code from your phone protects your account." : "Off. Protect your account with a code from your phone.")}</p>
-              </Link>
               {session.user.role === "admin" && (
                 <Link href="/my-space/admin/users" className="rounded-2xl border border-emerald-200 bg-white/90 p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg">
                   <span className="text-2xl" aria-hidden="true">⚙️</span>

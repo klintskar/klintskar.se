@@ -40,14 +40,6 @@ export async function POST(request: Request) {
         ? (body.data as Record<string, unknown>)
         : {};
 
-    // An administrator controls every server, so a password alone is not enough.
-    if (user.role === "admin" && !user.twoFactorEnabled) {
-      return NextResponse.json(
-        { error: "Turn on two-step sign-in first." },
-        { status: 403 },
-      );
-    }
-
     const audit = (outcome: "success" | "failure") => {
       if (READING.has(action) && !(action === "log" && !data.cursor)) return;
       writeAuditEvent({

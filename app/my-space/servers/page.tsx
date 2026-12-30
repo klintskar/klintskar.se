@@ -13,7 +13,6 @@ export default async function ServersPage() {
   if (mustChangePassword(session.user.id)) redirect("/my-space/change-password");
 
   const admin = session.user.role === "admin";
-  if (admin && !session.user.twoFactorEnabled) redirect("/my-space/security?needed=1");
 
   return <ServerManager admin={admin} />;
 }

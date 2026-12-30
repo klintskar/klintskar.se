@@ -13,10 +13,6 @@ export default function MySpaceLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [secondStep, setSecondStep] = useState(false);
-  const [code, setCode] = useState("");
-  const [useBackup, setUseBackup] = useState(false);
-  const [trustDevice, setTrustDevice] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,36 +28,6 @@ export default function MySpaceLoginPage() {
 
     if (result.error) {
       setError("Invalid username or password.");
-      return;
-    }
-
-    if (result.data && "twoFactorRedirect" in result.data) {
-      setPassword("");
-      setSecondStep(true);
-      return;
-    }
-
-    router.push("/my-space");
-    router.refresh();
-  }
-
-  async function handleCode(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    setLoading(true);
-    const values = { code: useBackup ? code.trim() : code.replace(/\s/g, ""), trustDevice };
-    const result = useBackup
-      ? await authClient.twoFactor.verifyBackupCode(values)
-      : await authClient.twoFactor.verifyTotp(values);
-    setLoading(false);
-
-    if (result.error) {
-      setCode("");
-      setError(
-        result.error.status === 429
-          ? "Too many attempts. Wait a moment and try again."
-          : "The code was incorrect or has expired.",
-      );
       return;
     }
 
@@ -92,38 +58,7 @@ export default function MySpaceLoginPage() {
             {t("Accounts are created by an administrator.")}
           </p>
 
-          {secondStep && (
-            <form className="mt-8 space-y-5" onSubmit={handleCode}>
-              <label className="block">
-                <span className="text-sm font-semibold text-slate-700">
-                  {t(useBackup ? "Backup code" : "Code from your authenticator app")}
-                </span>
-                <input
-                  required
-                  autoFocus
-                  key={useBackup ? "backup" : "app"}
-                  inputMode={useBackup ? "text" : "numeric"}
-                  autoComplete="one-time-code"
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-emerald-200 bg-white px-4 py-3 text-lg tracking-widest outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-                />
-              </label>
-              <label className="flex items-center gap-3 text-sm">
-                <input type="checkbox" checked={trustDevice} onChange={(event) => setTrustDevice(event.target.checked)} className="h-5 w-5 accent-emerald-600" />
-                {t("Do not ask on this device for 30 days")}
-              </label>
-              {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{t(error)}</p>}
-              <button type="submit" disabled={loading} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
-                {loading ? t("Signing in...") : t("Sign in")}
-              </button>
-              <button type="button" onClick={() => { setUseBackup(!useBackup); setCode(""); setError(""); }} className="text-sm font-semibold text-emerald-700 hover:text-emerald-900">
-                {t(useBackup ? "Use the app instead" : "Use a backup code instead")}
-              </button>
-            </form>
-          )}
-
-          <form className={secondStep ? "hidden" : "mt-8 space-y-5"} onSubmit={handleSubmit}>
+          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">
                 {t("Username")}
