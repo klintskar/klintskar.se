@@ -26,6 +26,9 @@ export type ManagedServer = {
   kind: "ark" | "minecraft" | "service";
   folder: string;
   running: boolean;
+  memory: number;
+  uptime?: number;
+  players: number | null;
   autostart: boolean;
   port: number | null;
 };
@@ -144,11 +147,15 @@ export async function callServerManager(
   return overview;
 }
 
-/** Every server, for the permission page and the public status page. */
-export async function listManagedServers() {
+/** Every server and the computer's memory, asked for by the website itself. */
+export async function getServerOverview() {
   const reply = await callServerManager(
     { id: "", name: "website", role: "admin" },
     "overview",
   );
-  return reply.servers as ManagedServer[];
+  return reply as { servers: ManagedServer[]; memory: { used: number; total: number } };
+}
+
+export async function listManagedServers() {
+  return (await getServerOverview()).servers;
 }

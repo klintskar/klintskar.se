@@ -24,3 +24,42 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Status and map pages */
+.status-aurora {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 46rem;
+  z-index: -1;
+  background:
+    radial-gradient(40% 45% at 25% 35%, rgb(16 185 129 / 0.38), transparent 70%),
+    radial-gradient(38% 50% at 70% 25%, rgb(14 165 233 / 0.36), transparent 70%),
+    radial-gradient(30% 40% at 50% 60%, rgb(99 102 241 / 0.28), transparent 70%);
+  animation: aurora 24s ease-in-out infinite alternate;
+}
+
+.status-pulse {
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+
+.map-drift {
+  animation: map-drift 60s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  to { transform: translate3d(6%, 5%, 0) scale(1.15); }
+}
+
+@keyframes pulse-ring {
+  from { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6); }
+  70%, to { box-shadow: 0 0 0 0.6rem rgb(52 211 153 / 0); }
+}
+
+@keyframes map-drift {
+  from { transform: scale(1.05); }
+  to { transform: scale(1.18) translate3d(-2%, -2%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-aurora, .status-pulse, .map-drift { animation: none; }
+}

@@ -1,70 +1,100 @@
 import "server-only";
-import { listManagedServers } from "@/lib/server-manager";
+import { getServerOverview, type ManagedServer } from "@/lib/server-manager";
 
 const CHECK_COOLDOWN_MS = 5_000;
 const publicServerAddress = "klintskar.se";
+const minecraftDefaultPort = 25565;
 
 export type ServiceStatus = {
   name: string;
-  connectAddress: string | null;
+  kind: "minecraft" | "ark" | "website" | "map" | "service";
   online: boolean;
+  /** What to type in the game, only when the game needs an address. */
+  address: string | null;
+  players: number | null;
+  memory: number;
+  /** Seconds, or null when unknown. */
+  uptime: number | null;
 };
 
-type StatusCache = {
-  checkedAt: number;
+export type ServerStatus = {
   results: ServiceStatus[];
-  inFlight?: Promise<ServiceStatus[]>;
+  memory: { used: number; total: number } | null;
+  checkedAt: number;
 };
+
+type StatusCache = { value?: ServerStatus; inFlight?: Promise<ServerStatus> };
 
 declare global {
   var serverStatusCache: StatusCache | undefined;
 }
 
-const cache: StatusCache = (global.serverStatusCache ??= { checkedAt: 0, results: [] });
+const cache: StatusCache = (global.serverStatusCache ??= {});
+const order = ["minecraft", "ark", "map", "website", "service"];
 
-/** Game servers that run, or that should run because they start with the computer. */
-async function checkAllServices(): Promise<ServiceStatus[]> {
-  const website = { name: "Website", connectAddress: `https://${publicServerAddress}`, online: true };
+function describe(server: ManagedServer): ServiceStatus {
+  const kind =
+    server.kind !== "service"
+      ? server.kind
+      : server.id === "bluemap"
+        ? "map"
+        : server.id === "klintskar"
+          ? "website"
+          : "service";
+  return {
+    name: server.name,
+    kind,
+    online: server.running,
+    address:
+      server.kind !== "minecraft"
+        ? null
+        : !server.port || server.port === minecraftDefaultPort
+          ? publicServerAddress
+          : `${publicServerAddress}:${server.port}`,
+    players: server.running ? server.players : null,
+    memory: server.memory,
+    uptime: server.uptime || null,
+  };
+}
+
+/** Everything that runs, and what should run because it starts with the computer. */
+async function check(): Promise<ServerStatus> {
   try {
-    const servers = await listManagedServers();
-    return [
-      website,
-      ...servers
-        .filter((server) => server.kind !== "service" && (server.running || server.autostart))
-        .map((server) => ({
-          name: server.name,
-          connectAddress:
-            server.kind === "minecraft" && server.port
-              ? `${publicServerAddress}:${server.port}`
-              : null,
-          online: server.running,
-        })),
-    ];
+    const { servers, memory } = await getServerOverview();
+    return {
+      results: servers
+        .filter((server) => server.running || server.autostart)
+        .map(describe)
+        .sort(
+          (a, b) =>
+            order.indexOf(a.kind) - order.indexOf(b.kind) || a.name.localeCompare(b.name),
+        ),
+      memory: { used: memory.used, total: memory.total },
+      checkedAt: Date.now(),
+    };
   } catch {
-    return [website];
+    return {
+      results: [
+        {
+          name: publicServerAddress, kind: "website", online: true,
+          address: null, players: null, memory: 0, uptime: null,
+        },
+      ],
+      memory: null,
+      checkedAt: Date.now(),
+    };
   }
 }
 
 export async function getServerStatus() {
-  const now = Date.now();
-
-  if (cache.results.length === 0 || now - cache.checkedAt >= CHECK_COOLDOWN_MS) {
-    // Visitors who ask at the same time share one check.
-    cache.inFlight ??= checkAllServices()
-      .then((results) => {
-        cache.results = results;
-        cache.checkedAt = Date.now();
-        return results;
-      })
-      .finally(() => {
-        cache.inFlight = undefined;
-      });
-    await cache.inFlight;
+  if (cache.value && Date.now() - cache.value.checkedAt < CHECK_COOLDOWN_MS) {
+    return cache.value;
   }
-
-  return {
-    results: cache.results,
-    checkedAt: cache.checkedAt,
-    nextCheckAllowedAt: cache.checkedAt + CHECK_COOLDOWN_MS,
-  };
+  // Visitors who ask at the same time share one check.
+  cache.inFlight ??= check()
+    .then((value) => (cache.value = value))
+    .finally(() => {
+      cache.inFlight = undefined;
+    });
+  return cache.inFlight;
 }
