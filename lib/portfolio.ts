@@ -73,10 +73,10 @@ export function getPortfolio(locale: Locale) {
         role: say("Summer intern, development and test automation", "Sommarpraktikant, utveckling och testautomatisering"),
         place: say("Decerno, for Fastighetsbyrån", "Decerno, för Fastighetsbyrån"),
         text: say(
-          "Built a bot that behaves like an estate agent in the test environment. It fills test offices with realistic data, so new versions can be tested under conditions close to real use.",
-          "Byggde en bot som beter sig som en mäklare i testmiljön. Den fyller testkontor med verklighetstrogen data, så att nya versioner kan testas under förhållanden som liknar verklig användning.",
+          "Worked as a consultant for Fastighetsbyrån, a Swedish estate agency chain, on making their test environment more like real life. I built a bot that behaves like an estate agent and fills the test offices with realistic data, so new versions can be tested under conditions close to real use.",
+          "Arbetade som konsult för Fastighetsbyrån med att göra deras testmiljö mer lik verkligheten. Jag byggde en bot som beter sig som en mäklare och fyller testkontoren med verklighetstrogen data, så att nya versioner kan testas under förhållanden som liknar verklig användning.",
         ),
-        tech: ["TypeScript", "Playwright"],
+        tech: ["TypeScript", "Playwright", "Azure DevOps"],
         link: null,
       },
       {
@@ -153,7 +153,7 @@ export function getPortfolio(locale: Locale) {
     skillsHeading: say("What I work with", "Det jag arbetar med"),
     skills: [
       { name: say("Languages", "Språk"), items: ["Python", "Java", "C", "JavaScript", "TypeScript", "HTML/CSS", "Assembly", "MATLAB"] },
-      { name: say("Tools", "Verktyg"), items: ["Git", "Linux", "Playwright", "VS Code"] },
+      { name: say("Tools", "Verktyg"), items: ["Git", "Linux", "Playwright", "Azure DevOps", "VS Code"] },
       { name: say("Databases", "Databaser"), items: ["MySQL", "Firebase", "Cosmos DB"] },
       {
         name: say("Security", "Säkerhet"),
@@ -171,8 +171,8 @@ export function getPortfolio(locale: Locale) {
       name: say("Master of Science in Engineering, Information Technology", "Civilingenjör i informationsteknologi"),
       place: say("Uppsala University", "Uppsala universitet"),
       text: say(
-        "AI, machine learning, algorithms, databases, computer networks, software engineering and security.",
-        "AI, maskininlärning, algoritmer, databaser, datornätverk, programvaruteknik och säkerhet.",
+        "AI, machine learning, algorithms, databases, computer networks, software engineering, user-centred design and security.",
+        "AI, maskininlärning, algoritmer, databaser, datornätverk, programvaruteknik, användarcentrerad design och säkerhet.",
       ),
     },
 
