@@ -1,15 +1,15 @@
 # Klintskär
 
-Self-hosted Next.js website with a personalized My Space hub, SQLite file
-storage, administrator messaging, administrator-managed accounts, and modular
-access to local Minecraft RCON terminals and server actions.
+Self-hosted Next.js website with a personalized My Space hub, administrator
+messaging, administrator-managed accounts, two-step sign-in, and a server manager
+for the game servers on the same computer.
 
 ## Requirements
 
 - A supported Node.js LTS release
 - `npm`
-- Linux `ss` command for the server-status page
 - Build tools required by native npm packages
+- `server-manager` with its `sm web` service, for the server pages
 
 ## Fresh installation
 
@@ -58,76 +58,26 @@ npm start
 `npm start` binds Next.js only to `127.0.0.1:3000`. Do not expose port 3000
 directly. A reverse proxy with HTTPS will be added for public deployment.
 
-## Personalized server tools
+## Server manager
 
-Terminals are registered in `lib/terminals.ts`. Each registry entry owns the
-environment-variable names for its RCON port/password, live log, and start
-scripts, while the API routes remain generic. Bilum and Create Server are
-registered independently, so administrators can grant access to either server.
-
-### Bilum
-
-To enable the Bilum Minecraft terminal:
+`/my-space/servers` and the status page talk to the `sm web` service of
+`server-manager` through a Unix socket. Run both programs as the same account and
+set the path if it is not the default:
 
 ```env
-BILUM_SERVER_RCON_PORT=
-BILUM_SERVER_RCON_PASSWORD=
-BILUM_SERVER_LOG_PATH=/absolute/path/to/bilum-server/logs/latest.log
-BILUM_SERVER_START_SCRIPTS='[{"id":"start","name":"Start server","path":"/absolute/path/to/bilum-server/start.sh"}]'
+SERVER_MANAGER_SOCKET=/run/server-manager/web.sock
 ```
 
-Set `BILUM_SERVER_RCON_PORT` to the RCON port from Bilum's
-`server.properties`; it is not the public game port. The public status sensor
-and connection address use TCP port `25565`.
+Everybody who is signed in sees which servers run. Administrators give the
+permissions console, start, stop, files, and backup per server under
+**Manage accounts**. Administrators themselves can do everything after they have
+turned on two-step sign-in under **My Space**.
 
-### Create Server
-
-To enable the fixed local Minecraft terminal:
-
-```env
-CREATE_SERVER_RCON_PORT=25575
-CREATE_SERVER_RCON_PASSWORD=
-CREATE_SERVER_LOG_PATH=/absolute/path/to/create-server/logs/latest.log
-CREATE_SERVER_START_SCRIPTS='[{"id":"start","name":"Start server","path":"/absolute/path/to/klintskar.se/scripts/start-create-server.sh"}]'
-```
-
-`CREATE_SERVER_START_SCRIPTS` can contain multiple scripts. Each entry needs a
-unique lowercase `id`, a button `name`, and an absolute `path`. For example:
-
-```env
-CREATE_SERVER_START_SCRIPTS='[{"id":"start-normal","name":"Start normally","path":"/srv/create/start.sh"},{"id":"start-safe","name":"Start safe mode","path":"/srv/create/start-safe.sh"}]'
-```
-
-The configured files must be executable by the website service account
-(`chmod u+x /path/to/script.sh`). The website launches each script as a
-detached process, so foreground Minecraft scripts such as Forge's generated
-`run.sh` are supported. A successful response means the operating system
-accepted the launch; use the live log to confirm that Minecraft finished
-starting. Script paths and output are never sent to the browser. Non-admin
-accounts need an explicit permission for each start script; console/live-log
-access is a separate permission. Administrators inherit all permissions.
-
-The included `scripts/start-create-server.sh` starts the Create Server
-`run.sh` in a persistent tmux session named `create-server`. It expects the
-server at `/path/to/minecraft-server`. Install tmux and
-make the tracked launcher executable on Debian:
+Lost both the phone and the backup codes? Run this on the server:
 
 ```bash
-sudo apt install tmux
-chmod u+x scripts/start-create-server.sh
+npm run disable-two-factor -- USERNAME
 ```
-
-Open the local server console with:
-
-```bash
-tmux attach -t create-server
-```
-
-Detach without stopping Minecraft by pressing `Ctrl+B`, then `D`.
-
-Minecraft must use the same RCON port and password. The website service user
-needs read permission for the configured log file. Do not expose the RCON port
-publicly.
 
 ## Data
 
@@ -135,10 +85,7 @@ Application data is stored under `APP_DATA_DIR`:
 
 ```text
 app.db
-uploads/
-recycle-bin/
+cosycrafts/
 ```
 
-The data directory, environment files, databases, uploads, and secrets are
-ignored by Git. Backups and the scheduled recycle-bin cleanup are deployment
-follow-ups.
+The data directory, environment files, databases, and secrets are ignored by Git.

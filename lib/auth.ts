@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { admin, username } from "better-auth/plugins";
+import { admin, twoFactor, username } from "better-auth/plugins";
 import { database } from "./database";
 import {
   isAccountLocked,
@@ -22,6 +22,7 @@ function getUsername(body: unknown) {
 }
 
 export const auth = betterAuth({
+  appName: "Klintskär",
   database,
 
   baseURL: process.env.BETTER_AUTH_URL,
@@ -68,6 +69,20 @@ export const auth = betterAuth({
     }),
 
     after: createAuthMiddleware(async (ctx) => {
+      if (
+        ctx.path === "/two-factor/verify-totp" ||
+        ctx.path === "/two-factor/verify-backup-code"
+      ) {
+        const verified = ctx.context.newSession;
+        writeAuditEvent({
+          actorUserId: verified?.user.id,
+          targetUserId: verified?.user.id,
+          action: "auth.two_factor",
+          outcome: verified ? "success" : "failure",
+        });
+        return;
+      }
+
       if (ctx.path !== "/sign-in/username") {
         return;
       }
@@ -102,6 +117,7 @@ export const auth = betterAuth({
   plugins: [
     username(),
     admin(),
+    twoFactor(),
     nextCookies(),
   ],
 });

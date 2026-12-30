@@ -8,7 +8,7 @@ const sections = [
   },
   {
     title: "Personalized tools and services",
-    text: "My Space gives each account a personalized place for useful tools, file storage, administrator messaging, and access to selected self-hosted services such as game-server controls.",
+    text: "My Space gives each account a personalized place for useful tools, administrator messaging, and access to selected self-hosted services such as game-server controls.",
   },
   {
     title: "Project and server status",
@@ -65,7 +65,7 @@ export default async function InformationPage() {
           </h2>
 
           <p className="mt-5 max-w-3xl leading-7 text-sky-100">
-            {t("Accounts and file storage are not only useful features: they are also a way for me to learn how websites should protect users. I am learning about secure logins, permissions, safe file handling, backups, updates, and protecting personal information before adding features that depend on them.")}
+            {t("Accounts and server controls are not only useful features: they are also a way for me to learn how websites should protect users. I am learning about secure logins, permissions, backups, updates, and protecting personal information before adding features that depend on them.")}
           </p>
         </section>
 

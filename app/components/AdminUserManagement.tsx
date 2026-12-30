@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useLanguage } from "./LanguageRuntime";
+import ServerAccess from "./ServerAccess";
 
 type ManagedUser = {
   id: string;
@@ -24,35 +25,37 @@ type AuditEvent = {
   target_username: string | null;
 };
 
-type TerminalAccess = {
-  id: string;
-  name: string;
-  consoleGranted: boolean;
-  inherited: boolean;
-  scripts: { id: string; name: string; granted: boolean }[];
-};
-
 const auditActionLabels: Record<string, string> = {
   "auth.login": "Login",
   "auth.password_change": "Password change",
   "admin.user_create": "User created",
   "admin.user_update": "User updated",
   "admin.password_reset": "Password reset",
-  "admin.terminal_access_update": "Server access updated",
-  "storage.folder_create": "Folder created",
-  "storage.folder_move": "Folder moved",
-  "storage.folder_delete": "Folder deleted",
-  "storage.folder_tree_delete": "Folder tree deleted",
-  "storage.file_upload": "File uploaded",
-  "storage.file_download": "File downloaded",
-  "storage.file_move": "File moved",
-  "storage.file_recycle": "File moved to recycle bin",
-  "storage.file_restore": "File restored",
-  "storage.file_delete": "File permanently deleted",
-  "storage.file_expire": "Recycled file expired",
+  "auth.two_factor": "Two-step sign-in",
+  "admin.server_access.update": "Server access updated",
+  "admin.terminal_access.update": "Server access updated",
   "terminal.open": "Server console opened",
   "terminal.command": "Server command sent",
-  "terminal.script": "Server script started",
+  "terminal.start_script": "Server script started",
+  "server.log": "Server console opened",
+  "server.command": "Server command sent",
+  "server.start": "Server started",
+  "server.stop": "Server stopped",
+  "server.restart": "Server restarted",
+  "server.autostart": "Autostart changed",
+  "server.write": "Server file saved",
+  "server.make_standard": "Standard INI changed",
+  "server.backup": "Backup started",
+  "server.restore": "Backup restored",
+  "server.set": "Start settings changed",
+  "server.set_mods": "Mods changed",
+  "server.rename": "Server renamed",
+  "server.move": "Server moved to another folder",
+  "server.create": "ARK map created",
+  "server.remove": "ARK map removed",
+  "server.ark": "ARK task started",
+  "server.delayed": "ARK map stopped or restarted with a warning",
+  "server.site": "Website update",
   "message.send": "Message sent",
   "admin.cosycrafts_access.update": "CosyCrafts access updated",
   "cosycrafts.product.create": "CosyCrafts product created",
@@ -83,9 +86,7 @@ export default function AdminUserManagement({
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
-  const [terminalAccessUser, setTerminalAccessUser] =
-    useState<ManagedUser | null>(null);
-  const [terminalAccess, setTerminalAccess] = useState<TerminalAccess[]>([]);
+  const [accessUser, setAccessUser] = useState<ManagedUser | null>(null);
   const filteredUsers = users.filter((user) => {
     const query = userSearch.trim().toLowerCase();
     return (!temporaryOnly || user.must_change_password === 1) &&
@@ -247,64 +248,6 @@ export default function AdminUserManagement({
     }
   }
 
-  async function openTerminalAccess(user: ManagedUser) {
-    setMessage("");
-    const response = await fetch(
-      `/api/my-space/admin/users/${user.id}/terminal-access`,
-      { cache: "no-store" },
-    );
-    const data = (await response.json()) as {
-      terminals?: TerminalAccess[];
-      error?: string;
-    };
-
-    if (!response.ok || !data.terminals) {
-      setMessage(data.error ?? "Unable to load terminal access.");
-      return;
-    }
-
-    setTerminalAccessUser(user);
-    setTerminalAccess(data.terminals);
-  }
-
-  async function saveTerminalAccess() {
-    if (!terminalAccessUser) {
-      return;
-    }
-
-    setWorking(true);
-    setMessage("");
-    const response = await fetch(
-      `/api/my-space/admin/users/${terminalAccessUser.id}/terminal-access`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "x-my-space-request": "1",
-        },
-        body: JSON.stringify({
-          permissions: terminalAccess.map((terminal) => ({
-            terminalId: terminal.id,
-            consoleGranted: terminal.consoleGranted,
-            scriptIds: terminal.scripts
-              .filter((script) => script.granted)
-              .map((script) => script.id),
-          })),
-        }),
-      },
-    );
-    const data = (await response.json()) as { error?: string };
-    setWorking(false);
-
-    if (!response.ok) {
-      setMessage(data.error ?? "Unable to update terminal access.");
-      return;
-    }
-
-    setMessage(`Updated server access for ${terminalAccessUser.username}.`);
-    setTerminalAccessUser(null);
-  }
-
   async function setCosyCraftsAccess(user: ManagedUser, granted: boolean) {
     setWorking(true);
     setMessage("");
@@ -445,7 +388,10 @@ export default function AdminUserManagement({
                   {user.role !== "admin" && (
                     <button
                       type="button"
-                      onClick={() => void openTerminalAccess(user)}
+                      onClick={() => {
+                        setMessage("");
+                        setAccessUser(user);
+                      }}
                       className="w-fit rounded-xl border border-cyan-200 px-4 py-2 text-sm font-semibold text-cyan-700 hover:bg-cyan-50"
                     >
                       {t("Server access")}
@@ -525,52 +471,16 @@ export default function AdminUserManagement({
         </section>
       )}
 
-      {tab === "accounts" && terminalAccessUser && (
-        <section className="rounded-3xl border border-cyan-200 bg-cyan-50 p-7">
-          <h2 className="text-xl font-bold">
-            {t(`Server access for ${terminalAccessUser.username}`)}
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            {t("Grant console access and individual server actions separately. A server appears in My Space when at least one permission is granted.")}
-          </p>
-          <div className="mt-5 space-y-3">
-            {terminalAccess.map((terminal) => (
-              <section key={terminal.id} className="rounded-xl border border-cyan-200 bg-white p-4">
-                <h3 className="font-bold">{terminal.name}</h3>
-                <div className="mt-3 space-y-3">
-                  <label className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" checked={terminal.consoleGranted} disabled={terminal.inherited} onChange={(event) => setTerminalAccess((current) => current.map((item) => item.id === terminal.id ? { ...item, consoleGranted: event.target.checked } : item))} className="h-5 w-5 accent-cyan-600" />
-                    <span className="font-semibold">{t("Console and live log")}</span>
-                  </label>
-                  {terminal.scripts.map((script) => (
-                    <label key={script.id} className="flex cursor-pointer items-center gap-3 pl-4">
-                      <input type="checkbox" checked={script.granted} disabled={terminal.inherited} onChange={(event) => setTerminalAccess((current) => current.map((item) => item.id === terminal.id ? { ...item, scripts: item.scripts.map((candidate) => candidate.id === script.id ? { ...candidate, granted: event.target.checked } : candidate) } : item))} className="h-5 w-5 accent-cyan-600" />
-                      <span>{t("Run script:")} <strong>{script.name}</strong></span>
-                    </label>
-                  ))}
-                  {terminal.scripts.length === 0 && <p className="pl-4 text-sm text-slate-500">{t("No configured scripts are available on this machine.")}</p>}
-                </div>
-              </section>
-            ))}
-          </div>
-          <div className="mt-5 flex gap-3">
-            <button
-              type="button"
-              disabled={working}
-              onClick={() => void saveTerminalAccess()}
-              className="rounded-xl bg-cyan-600 px-5 py-3 font-semibold text-white disabled:opacity-60"
-            >
-              {working ? t("Saving…") : t("Save server access")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTerminalAccessUser(null)}
-              className="rounded-xl border border-cyan-300 px-5 py-3 font-semibold"
-            >
-              {t("Cancel")}
-            </button>
-          </div>
-        </section>
+      {tab === "accounts" && accessUser && (
+        <ServerAccess
+          key={accessUser.id}
+          userId={accessUser.id}
+          username={accessUser.username ?? accessUser.name}
+          onClose={(saved) => {
+            if (saved) setMessage(`Updated server access for ${accessUser.username}.`);
+            setAccessUser(null);
+          }}
+        />
       )}
 
       {tab === "accounts" && resetUser && (
@@ -579,7 +489,7 @@ export default function AdminUserManagement({
             {t(`Reset password for ${resetUser.username}`)}
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            {t("This signs the user out and requires them to choose a new password.")}
+            {t("This signs the user out, turns off two-step sign-in and requires them to choose a new password.")}
           </p>
           <form className="mt-5 flex flex-col gap-3" onSubmit={resetAccountPassword}>
             <label>

@@ -1,15 +1,12 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { services } from "./services";
+import "server-only";
+import { listManagedServers } from "@/lib/server-manager";
 
-const execFileAsync = promisify(execFile);
 const CHECK_COOLDOWN_MS = 5_000;
+const publicServerAddress = "klintskar.se";
 
 export type ServiceStatus = {
   name: string;
-  port: number;
-  protocol: "tcp" | "udp";
-  connectAddress: string;
+  connectAddress: string | null;
   online: boolean;
 };
 
@@ -23,69 +20,37 @@ declare global {
   var serverStatusCache: StatusCache | undefined;
 }
 
-const cache: StatusCache =
-  global.serverStatusCache ?? {
-    checkedAt: 0,
-    results: [],
-  };
+const cache: StatusCache = (global.serverStatusCache ??= { checkedAt: 0, results: [] });
 
-global.serverStatusCache = cache;
-
-async function getListeningPorts(
-  protocol: "tcp" | "udp",
-): Promise<Set<number>> {
-  const protocolFlag = protocol === "tcp" ? "-t" : "-u";
-
-  const { stdout } = await execFileAsync(
-    "ss",
-    ["-H", "-l", "-n", protocolFlag],
-    { maxBuffer: 1024 * 1024 },
-  );
-
-  const ports = new Set<number>();
-
-  for (const line of stdout.split("\n")) {
-    // Finds the local port in output such as "*:3000" or "[::]:8211".
-    const match = line.match(/(?:\[[^\]]+\]|[^:\s]+):(\d+)/);
-
-    if (match) {
-      ports.add(Number(match[1]));
-    }
-  }
-
-  return ports;
-}
-
+/** Game servers that run, or that should run because they start with the computer. */
 async function checkAllServices(): Promise<ServiceStatus[]> {
-  const [tcpPorts, udpPorts] = await Promise.all([
-    getListeningPorts("tcp"),
-    getListeningPorts("udp"),
-  ]);
-
-  return services.map((service) => ({
-    ...service,
-    online:
-      service.protocol === "tcp"
-        ? tcpPorts.has(service.port)
-        : udpPorts.has(service.port),
-  }));
+  const website = { name: "Website", connectAddress: `https://${publicServerAddress}`, online: true };
+  try {
+    const servers = await listManagedServers();
+    return [
+      website,
+      ...servers
+        .filter((server) => server.kind !== "service" && (server.running || server.autostart))
+        .map((server) => ({
+          name: server.name,
+          connectAddress:
+            server.kind === "minecraft" && server.port
+              ? `${publicServerAddress}:${server.port}`
+              : null,
+          online: server.running,
+        })),
+    ];
+  } catch {
+    return [website];
+  }
 }
 
 export async function getServerStatus() {
   const now = Date.now();
 
-  // All visitors receive the same cached result during the five-second window.
-  if (cache.results.length > 0 && now - cache.checkedAt < CHECK_COOLDOWN_MS) {
-    return {
-      results: cache.results,
-      checkedAt: cache.checkedAt,
-      nextCheckAllowedAt: cache.checkedAt + CHECK_COOLDOWN_MS,
-    };
-  }
-
-  // If several visitors request a refresh simultaneously, they share one check.
-  if (!cache.inFlight) {
-    cache.inFlight = checkAllServices()
+  if (cache.results.length === 0 || now - cache.checkedAt >= CHECK_COOLDOWN_MS) {
+    // Visitors who ask at the same time share one check.
+    cache.inFlight ??= checkAllServices()
       .then((results) => {
         cache.results = results;
         cache.checkedAt = Date.now();
@@ -94,12 +59,11 @@ export async function getServerStatus() {
       .finally(() => {
         cache.inFlight = undefined;
       });
+    await cache.inFlight;
   }
 
-  const results = await cache.inFlight;
-
   return {
-    results,
+    results: cache.results,
     checkedAt: cache.checkedAt,
     nextCheckAllowedAt: cache.checkedAt + CHECK_COOLDOWN_MS,
   };

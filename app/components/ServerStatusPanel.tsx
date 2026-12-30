@@ -86,14 +86,16 @@ export default function ServerStatusPanel() {
       <div className="mt-8 grid gap-4">
         {status?.results.map((service) => (
           <div
-            key={service.port}
+            key={service.name}
             className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50/60 p-5"
           >
             <div>
               <h2 className="font-semibold text-slate-950">{t(service.name)}</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {t("Connect:")} {service.connectAddress}
-              </p>
+              {service.connectAddress && (
+                <p className="mt-1 text-sm text-slate-500">
+                  {t("Connect:")} {service.connectAddress}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center gap-2 text-sm font-semibold">
@@ -111,7 +113,7 @@ export default function ServerStatusPanel() {
       </div>
 
       <p className="mt-6 text-sm text-slate-500">
-        {t("Last checked:")} {checkedAt}{t(". A shared five-second cooldown prevents repeated port checks from many visitors.")}
+        {t("Last checked:")} {checkedAt}{t(". A shared five-second cooldown prevents repeated checks from many visitors.")}
       </p>
     </section>
   );

@@ -16,6 +16,8 @@ const navigation = [
 
 export default function SiteHeader({ active }: SiteHeaderProps) {
   const { t } = useLanguage();
+  const activeClass = "bg-sky-600 text-white shadow-sm";
+  const idleClass = "text-slate-700 hover:bg-white hover:text-sky-700 hover:shadow-sm";
   return (
     <header className="flex flex-col gap-5 border-b border-sky-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
       <Link
@@ -35,8 +37,8 @@ export default function SiteHeader({ active }: SiteHeaderProps) {
               href={item.href}
               className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                 isActive
-                  ? "bg-sky-600 text-white shadow-sm"
-                  : "text-slate-700 hover:bg-white hover:text-sky-700 hover:shadow-sm"
+                  ? activeClass
+                  : idleClass
               }`}
             >
               {t(item.label)}
