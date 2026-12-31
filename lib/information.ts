@@ -88,16 +88,17 @@ export function getInformation(locale: Locale) {
         {
           title: say("Who needs one?", "Vem behöver ett?"),
           text: say(
-            "Only people who help with the servers. You don't need an account to play, look at the map or see the server status.",
-            "Bara den som hjälper till med servrarna. Du behöver inget konto för att spela, titta på kartan eller se serverstatus.",
+            "Anybody who wants to write to me on the site or help with the servers. You don't need an account to play, look at the map or see the server status.",
+            "Den som vill skriva till mig på sidan eller hjälpa till med servrarna. Du behöver inget konto för att spela, titta på kartan eller se serverstatus.",
           ),
         },
         {
           title: say("How do I get one?", "Hur får jag ett?"),
           text: say(
-            "I create every account myself. Email me and tell me who you are and what you want to do.",
-            "Jag skapar alla konton själv. Mejla mig och berätta vem du är och vad du vill göra.",
+            "You create it yourself. Use your real email address, because that is how I know the account is yours if you lose your password.",
+            "Du skapar det själv. Använd din riktiga mejladress, för det är så jag vet att kontot är ditt om du tappar bort lösenordet.",
           ),
+          link: { href: "/my-space/register", label: say("Create account", "Skapa konto") },
         },
         {
           title: say("What can I do with it?", "Vad kan jag göra med det?"),
@@ -109,8 +110,8 @@ export function getInformation(locale: Locale) {
         {
           title: say("I forgot my password", "Jag har glömt lösenordet"),
           text: say(
-            "Email me. You get a temporary password and choose a new one when you sign in.",
-            "Mejla mig. Du får ett tillfälligt lösenord och väljer ett nytt när du loggar in.",
+            "Email me from the address in your account and write your username. You get a temporary password and choose a new one when you sign in.",
+            "Mejla mig från adressen i ditt konto och skriv ditt användarnamn. Du får ett tillfälligt lösenord och väljer ett nytt när du loggar in.",
           ),
         },
       ],
@@ -164,8 +165,15 @@ export function getInformation(locale: Locale) {
         {
           title: say("If you have an account", "Om du har ett konto"),
           text: say(
-            "Your name, username and messages to me. Your password is stored so that nobody can read it, not even me. Cookies keep you signed in.",
-            "Ditt namn, ditt användarnamn och dina meddelanden till mig. Lösenordet sparas så att ingen kan läsa det, inte ens jag. Kakor håller dig inloggad.",
+            "Your name, username, email address and messages to me. Your password is stored so that nobody can read it, not even me. Cookies keep you signed in.",
+            "Ditt namn, ditt användarnamn, din mejladress och dina meddelanden till mig. Lösenordet sparas så att ingen kan läsa det, inte ens jag. Kakor håller dig inloggad.",
+          ),
+        },
+        {
+          title: say("When you create an account", "När du skapar ett konto"),
+          text: say(
+            "A scrambled version of your IP address, for about a day, to stop programs from creating lots of accounts.",
+            "En förvrängd version av din IP-adress, i ungefär ett dygn, för att stoppa program som skapar massor av konton.",
           ),
         },
         {

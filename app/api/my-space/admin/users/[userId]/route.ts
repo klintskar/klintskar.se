@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
+import { accessErrorResponse } from "@/lib/api-errors";
 import { auth } from "@/lib/auth";
 import { writeAuditEvent } from "@/lib/audit-log";
 import { requireAdmin } from "@/lib/current-user";
@@ -61,5 +62,37 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       { error: "Unable to update the account. The email may already be used." },
       { status: 400 },
     );
+  }
+}
+
+export async function DELETE(request: Request, { params }: RouteContext) {
+  if (!isTrustedMySpaceRequest(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
+  try {
+    const admin = await requireAdmin();
+    const { userId } = await params;
+    const target = database
+      .prepare("SELECT username, role FROM user WHERE id = ?")
+      .get(userId) as { username: string | null; role: string | null } | undefined;
+    if (!target) return NextResponse.json({ error: "User not found." }, { status: 404 });
+    if (userId === admin.id || target.role === "admin") {
+      return NextResponse.json({ error: "Administrators cannot be deleted here." }, { status: 400 });
+    }
+
+    // Sessions, permissions and messages belong to the account and go with it.
+    database.transaction(() => {
+      database.prepare("DELETE FROM login_security WHERE username = ?").run(target.username ?? "");
+      database.prepare("DELETE FROM user WHERE id = ?").run(userId);
+    })();
+    writeAuditEvent({
+      actorUserId: admin.id,
+      action: "admin.user.delete",
+      metadata: { username: target.username },
+    });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    return accessErrorResponse(error) ?? NextResponse.json({ error: "Unable to delete the account." }, { status: 500 });
   }
 }

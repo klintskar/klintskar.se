@@ -85,10 +85,6 @@ export default function MySpaceLoginPage() {
             {t("Sign in to My Space")}
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-slate-300">
-            {t("Accounts are created by an administrator.")}
-          </p>
-
           {secondStep && (
             <form className="mt-8 space-y-5" onSubmit={handleCode}>
               <label className="block">
@@ -162,6 +158,12 @@ export default function MySpaceLoginPage() {
               {loading ? t("Signing in...") : t("Sign in")}
             </button>
           </form>
+          {!secondStep && (
+            <div className="mt-6 space-y-2 text-sm text-slate-300">
+              <p>{t("No account yet?")}{" "}<Link href="/my-space/register" className="font-semibold text-emerald-300 hover:text-white">{t("Create account")}</Link></p>
+              <p>{t("Forgot your password?")}{" "}<Link href="/information#account" className="font-semibold text-emerald-300 hover:text-white">{t("How to get back in")}</Link></p>
+            </div>
+          )}
         </section>
       </div>
     </main>

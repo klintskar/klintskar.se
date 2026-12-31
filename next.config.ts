@@ -1,7 +1,22 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Even if somebody managed to put code on a page, the browser would not fetch or send anything elsewhere.
+  // Next.js needs inline scripts. "unsafe-eval" is only for the development server.
+  async headers() {
+    const policy = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; ");
+    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: policy }] }];
+  },
 };
 
 export default nextConfig;

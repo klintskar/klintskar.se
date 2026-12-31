@@ -13,6 +13,7 @@ type ManagedUser = {
   created_at: number;
   must_change_password: number;
   cosycrafts_access: number;
+  registered_at: number | null;
 };
 
 type AuditEvent = {
@@ -56,6 +57,9 @@ const auditActionLabels: Record<string, string> = {
   "server.delayed": "ARK map stopped or restarted with a warning",
   "server.site": "Website update",
   "message.send": "Message sent",
+  "account.register": "Account created by the user",
+  "admin.user.delete": "Account deleted",
+  "admin.signup.update": "New accounts opened or closed",
   "admin.cosycrafts_access.update": "CosyCrafts access updated",
   "cosycrafts.product.create": "CosyCrafts product created",
   "cosycrafts.product.update": "CosyCrafts product updated",
@@ -85,6 +89,7 @@ export default function AdminUserManagement({
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
+  const [signupOpen, setSignupOpen] = useState<boolean | null>(null);
   const [accessUser, setAccessUser] = useState<ManagedUser | null>(null);
   const filteredUsers = users.filter((user) => {
     const query = userSearch.trim().toLowerCase();
@@ -101,8 +106,9 @@ export default function AdminUserManagement({
     });
 
     if (response.ok) {
-      const data = (await response.json()) as { users: ManagedUser[] };
+      const data = (await response.json()) as { users: ManagedUser[]; signupOpen: boolean };
       setUsers(data.users);
+      setSignupOpen(data.signupOpen);
     }
 
     setLoading(false);
@@ -117,10 +123,11 @@ export default function AdminUserManagement({
           return;
         }
 
-        const data = (await response.json()) as { users: ManagedUser[] };
+        const data = (await response.json()) as { users: ManagedUser[]; signupOpen: boolean };
 
         if (active) {
           setUsers(data.users);
+          setSignupOpen(data.signupOpen);
         }
       })
       .finally(() => {
@@ -133,6 +140,25 @@ export default function AdminUserManagement({
       active = false;
     };
   }, [loadUsers]);
+
+  async function send(url: string, method: string, body: object | undefined, done: string) {
+    setWorking(true);
+    setMessage("");
+    const response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json", "x-my-space-request": "1" },
+      body: body && JSON.stringify(body),
+    });
+    const data = (await response.json()) as { error?: string };
+    setMessage(response.ok ? done : (data.error ?? "Something went wrong."));
+    setWorking(false);
+    await loadUsers();
+  }
+
+  async function deleteAccount(user: ManagedUser) {
+    if (!window.confirm(t(`Delete ${user.username}? This cannot be undone.`))) return;
+    await send(`/api/my-space/admin/users/${user.id}`, "DELETE", undefined, "Account deleted.");
+  }
 
   async function createAccount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -271,6 +297,24 @@ export default function AdminUserManagement({
         <button role="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")} className={`rounded-xl px-4 py-2 font-semibold ${tab === "audit" ? "bg-emerald-600 text-white" : "text-slate-200 hover:bg-white/10"}`}>{t("Security audit log")}</button>
       </div>
 
+      {tab === "accounts" && signupOpen !== null && (
+        <section className="rounded-3xl border border-white/15 bg-[#0c1626] p-7 shadow-xl shadow-black/20 sm:p-10">
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={signupOpen}
+              disabled={working}
+              onChange={(event) => void send("/api/my-space/admin/signup", "PUT", { open: event.target.checked }, event.target.checked ? "Visitors can create accounts." : "New accounts are closed.")}
+              className="mt-1 h-5 w-5 accent-emerald-500"
+            />
+            <span>
+              <span className="font-semibold">{t("Let visitors create their own accounts")}</span>
+              <span className="mt-1 block text-sm text-slate-300">{t("New accounts can see the servers and write to you, nothing more.")}</span>
+            </span>
+          </label>
+        </section>
+      )}
+
       <section className={`${tab === "accounts" ? "" : "hidden"} rounded-3xl border border-white/15 bg-[#0c1626] p-7 shadow-xl shadow-black/20 sm:p-10`}>
         <h2 className="text-2xl font-bold">{t("Create account")}</h2>
         <p className="mt-2 text-sm text-slate-300">
@@ -369,6 +413,8 @@ export default function AdminUserManagement({
                     {user.must_change_password === 1
                       ? ` · ${t("temporary password")}`
                       : ""}
+                    {user.registered_at ? ` · ${t("registered by the user")} ${formatDateTime(user.registered_at)}` : ""}
+                    <span className="block break-all">{user.email}</span>
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -417,6 +463,16 @@ export default function AdminUserManagement({
                     className="w-fit rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-sky-300 hover:bg-white/10"
                   >
                     {t("Reset password")}
+                  </button>
+                )}
+                {user.id !== currentUserId && user.role !== "admin" && (
+                  <button
+                    type="button"
+                    disabled={working}
+                    onClick={() => void deleteAccount(user)}
+                    className="w-fit rounded-xl border border-red-400/30 px-4 py-2 text-sm font-semibold text-red-300 hover:bg-white/10 disabled:opacity-50"
+                  >
+                    {t("Delete account")}
                   </button>
                 )}
                 </div>

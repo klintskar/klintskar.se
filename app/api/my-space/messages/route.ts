@@ -7,6 +7,7 @@ import { database } from "@/lib/database";
 import {
   getUnreadMessageCount,
   MAX_MESSAGE_LENGTH,
+  MAX_MESSAGES_PER_HOUR,
   userExists,
 } from "@/lib/messages";
 import { isTrustedMySpaceRequest } from "@/lib/request-security";
@@ -105,6 +106,14 @@ export async function POST(request: Request) {
     }
 
     const now = Date.now();
+    if (user.role !== "admin") {
+      const { sent } = database
+        .prepare("SELECT COUNT(*) AS sent FROM messages WHERE sender_user_id = ? AND created_at > ?")
+        .get(user.id, now - 60 * 60 * 1000) as { sent: number };
+      if (sent >= MAX_MESSAGES_PER_HOUR) {
+        return NextResponse.json({ error: "You have sent many messages. Try again in an hour." }, { status: 429 });
+      }
+    }
     database.transaction(() => {
       database.prepare(
         `

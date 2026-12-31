@@ -2,6 +2,7 @@ import "server-only";
 import { database } from "./database";
 
 export const MAX_MESSAGE_LENGTH = 4_000;
+export const MAX_MESSAGES_PER_HOUR = 20;
 
 export function getUnreadMessageCount(user: {
   id: string;

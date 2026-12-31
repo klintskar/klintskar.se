@@ -77,6 +77,7 @@ export default async function InformationPage() {
             <div key={item.title}>
               <h3 className="text-xl font-bold">{item.title}</h3>
               <p className="mt-2 leading-7 text-slate-300">{item.text}</p>
+              {item.link && <Link href={item.link.href} className={`mt-2 inline-block ${link}`}>{item.link.label}</Link>}
             </div>
           ))}
         </div>

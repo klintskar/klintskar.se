@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/current-user";
 import { database } from "@/lib/database";
 import { isTrustedMySpaceRequest } from "@/lib/request-security";
 import { writeAuditEvent } from "@/lib/audit-log";
+import { isSignupOpen } from "@/lib/signup";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,18 +34,21 @@ export async function GET() {
             COALESCE(account_security.must_change_password, 0)
               AS must_change_password,
             CASE WHEN cosycrafts_access.user_id IS NULL THEN 0 ELSE 1 END
-              AS cosycrafts_access
+              AS cosycrafts_access,
+            self_registered.created_at AS registered_at
           FROM user
           LEFT JOIN account_security
             ON account_security.user_id = user.id
           LEFT JOIN cosycrafts_access
             ON cosycrafts_access.user_id = user.id
+          LEFT JOIN self_registered
+            ON self_registered.user_id = user.id
           ORDER BY user.name COLLATE NOCASE, user.username COLLATE NOCASE
         `,
       )
       .all();
 
-    return NextResponse.json({ users });
+    return NextResponse.json({ users, signupOpen: isSignupOpen() });
   } catch {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
