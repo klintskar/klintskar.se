@@ -15,7 +15,7 @@ const section = "scroll-mt-6 border-t border-white/15 py-14 sm:py-16";
 
 export default async function InformationPage() {
   const info = getInformation(await getServerLocale());
-  const { play, account, questions, privacy, built } = info;
+  const { play, rules, account, questions, privacy, built } = info;
 
   return (
     <PageShell active="information">
@@ -23,7 +23,7 @@ export default async function InformationPage() {
         <h1 className="max-w-4xl text-5xl font-bold tracking-tight text-balance sm:text-7xl">{info.title}</h1>
         <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">{info.intro}</p>
         <nav aria-label={info.contents} className="mt-10 flex flex-wrap gap-3">
-          {[play, account, questions, privacy, built].map((part) => (
+          {[play, rules, account, questions, privacy, built].map((part) => (
             <a key={part.id} href={`#${part.id}`} className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
               {part.heading}
             </a>
@@ -55,6 +55,19 @@ export default async function InformationPage() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section id={rules.id} className={section}>
+        <h2 className={heading}>{rules.heading}</h2>
+        <p className="mt-3 max-w-2xl leading-7 text-slate-300">{rules.text}</p>
+        <ul className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-3">
+          {rules.items.map((rule) => (
+            <li key={rule.title}>
+              <h3 className="text-xl font-bold">{rule.title}</h3>
+              <p className="mt-2 leading-7 text-slate-300">{rule.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id={account.id} className={section}>

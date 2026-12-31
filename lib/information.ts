@@ -49,6 +49,38 @@ export function getInformation(locale: Locale) {
       ],
     },
 
+    rules: {
+      id: "rules",
+      heading: say("Rules on BILUM", "Regler på BILUM"),
+      text: say(
+        "BILUM is for friends, and friends of friends. If you don't know anybody who plays here, email me before you join.",
+        "BILUM är till för vänner, och vänners vänner. Känner du ingen som spelar här, mejla mig innan du går med.",
+      ),
+      items: [
+        {
+          title: say("Build for the long run", "Bygg för framtiden"),
+          text: say(
+            "The world is permanent. What you build stays, so take your time and make something you will be proud of years from now.",
+            "Världen är permanent. Det du bygger blir kvar, så ta dig tid och skapa något som du är stolt över även om många år.",
+          ),
+        },
+        {
+          title: say("Take care of the landscape", "Var rädd om landskapet"),
+          text: say(
+            "Let your builds fit in with their surroundings, and leave places at least as beautiful as you found them.",
+            "Låt det du bygger passa in i omgivningen, och lämna platser minst lika vackra som du fann dem.",
+          ),
+        },
+        {
+          title: say("Respect what others have made", "Respektera det andra har skapat"),
+          text: say(
+            "Don't destroy, change or take anything that belongs to somebody else. If you're not sure, ask first.",
+            "Förstör, ändra eller ta inget som tillhör någon annan. Är du osäker, fråga först.",
+          ),
+        },
+      ],
+    },
+
     account: {
       id: "account",
       heading: say("Accounts", "Konton"),
