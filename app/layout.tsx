@@ -23,7 +23,7 @@ export default async function RootLayout({
     <html lang={locale} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <LanguageRuntime locale={locale}>
-          <LanguageSwitcher locale={locale} />
+          <LanguageSwitcher locale={locale} chosen={Boolean(savedLocale)} />
           {children}
         </LanguageRuntime>
       </body>

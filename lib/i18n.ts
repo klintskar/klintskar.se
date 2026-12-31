@@ -5,6 +5,7 @@ export const LANGUAGE_COOKIE = "klintskar-language";
 const swedish: Record<string, string> = {
   "Home": "Hem",
   "Choose language": "Välj språk",
+  "Close": "Stäng",
   "Language": "Språk",
   "My space": "Min sida",
   "Server status": "Serverstatus",

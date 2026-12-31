@@ -76,6 +76,14 @@ body {
   from { opacity: 0.2; transform: translateY(2.5rem); }
 }
 
+@keyframes language-hint {
+  from { opacity: 0; transform: translateY(-0.75rem) scale(0.9); }
+  60% { transform: translateY(0.2rem) scale(1.03); }
+}
+
+.language-hint { animation: language-hint 0.45s ease-out; transform-origin: top right; }
+.language-pulse { animation: pulse-ring 1.6s ease-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .site-aurora, .status-pulse, .map-drift, .rule-found, .reveal { animation: none; }
+  .site-aurora, .status-pulse, .map-drift, .rule-found, .reveal, .language-hint, .language-pulse { animation: none; }
 }

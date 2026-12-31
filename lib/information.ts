@@ -159,7 +159,7 @@ export function getInformation(locale: Locale) {
       rows: [
         {
           title: say("Everybody who visits", "Alla som besöker sidan"),
-          text: say("A cookie that remembers your language, if you change it.", "En kaka som minns ditt språk, om du byter."),
+          text: say("A cookie that remembers your language, once you choose one.", "En kaka som minns ditt språk, när du har valt ett."),
         },
         {
           title: say("If you have an account", "Om du har ett konto"),
