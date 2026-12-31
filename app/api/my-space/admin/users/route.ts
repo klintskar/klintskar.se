@@ -37,6 +37,8 @@ export async function GET() {
               AS cosycrafts_access,
             CASE WHEN ajax_unlimited.user_id IS NULL THEN 0 ELSE 1 END
               AS ajax_unlimited,
+            CASE WHEN ajax_priority.user_id IS NULL THEN 0 ELSE 1 END
+              AS ajax_priority,
             self_registered.created_at AS registered_at
           FROM user
           LEFT JOIN account_security
@@ -45,6 +47,8 @@ export async function GET() {
             ON cosycrafts_access.user_id = user.id
           LEFT JOIN ajax_unlimited
             ON ajax_unlimited.user_id = user.id
+          LEFT JOIN ajax_priority
+            ON ajax_priority.user_id = user.id
           LEFT JOIN self_registered
             ON self_registered.user_id = user.id
           ORDER BY user.name COLLATE NOCASE, user.username COLLATE NOCASE

@@ -467,7 +467,9 @@ const swedish: Record<string, string> = {
   "Open the map": "Öppna kartan",
   "Ajax limit updated": "Ajax-gräns ändrad",
   "Unlimited Ajax": "Obegränsad Ajax",
-  "Unable to update the Ajax limit.": "Det gick inte att ändra Ajax-gränsen.",
+  "Unable to update the Ajax access.": "Det gick inte att ändra Ajax-åtkomsten.",
+  "Ajax priority": "Ajax-prio",
+  "Ajax priority updated": "Ajax-prio ändrad",
   "Talk to the AI that runs on my computer.": "Prata med AI:n som körs på min dator.",
   "What is happening in the world today?": "Vad händer i världen i dag?",
   "Explain how a graphics card can run an AI": "Förklara hur ett grafikkort kan köra en AI",
@@ -545,8 +547,7 @@ export function translateText(locale: Locale, value: string) {
     [/^Searching for (.+)$/, (query) => `Söker efter ${query}`],
     [/^Reading (.+)$/, (site) => `Läser ${site}`],
     [/^(\d+) messages left today\.$/, (count) => `${count} meddelanden kvar i dag.`],
-    [/^(.+) can now use Ajax without limits\.$/, (name) => `${name} kan nu använda Ajax utan gränser.`],
-    [/^(.+) now has the usual Ajax limits\.$/, (name) => `${name} har nu de vanliga Ajax-gränserna.`],
+    [/^Updated Ajax access for (.+)\.$/, (name) => `Ajax-åtkomsten uppdaterades för ${name}.`],
   ];
 
   for (const [pattern, replacement] of patterns) {

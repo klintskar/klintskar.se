@@ -35,6 +35,12 @@ export function isUnlimited(user: User) {
     || Boolean(database.prepare("SELECT 1 FROM ajax_unlimited WHERE user_id = ?").get(user.id));
 }
 
+/** The place in line: administrators first, then accounts with priority, then everybody else. */
+function rankOf(user: User) {
+  if (user.role === "admin") return 0;
+  return database.prepare("SELECT 1 FROM ajax_priority WHERE user_id = ?").get(user.id) ? 1 : 2;
+}
+
 /** How many messages are left today, or null when there is no limit. */
 export function messagesLeft(user: User) {
   if (isUnlimited(user)) return null;
@@ -62,8 +68,8 @@ export function deleteChat(userId: string, chatId: string) {
   return database.prepare("DELETE FROM ajax_chats WHERE id = ? AND user_id = ?").run(chatId, userId).changes > 0;
 }
 
-// The graphics card answers one person at a time. Administrators go first.
-type Waiting = { userId: string; first: boolean; start: () => void; moved: (place: number) => void };
+// The graphics card answers one person at a time. An answer that has begun is never interrupted.
+type Waiting = { rank: number; start: () => void; moved: (place: number) => void };
 const line: Waiting[] = [];
 const active = new Set<string>();
 let busy = false;
@@ -75,14 +81,14 @@ function next() {
   line.forEach((other, index) => other.moved(index + 1));
 }
 
-function takeTurn(userId: string, first: boolean, signal: AbortSignal, moved: (place: number) => void) {
+function takeTurn(rank: number, signal: AbortSignal, moved: (place: number) => void) {
   if (!busy) {
     busy = true;
     return Promise.resolve();
   }
   return new Promise<void>((resolve, reject) => {
-    const entry: Waiting = { userId, first, start: resolve, moved };
-    const at = first ? line.findIndex((other) => !other.first) : -1;
+    const entry: Waiting = { rank, start: resolve, moved };
+    const at = line.findIndex((other) => other.rank > rank);
     if (at === -1) line.push(entry);
     else line.splice(at, 0, entry);
     line.forEach((other, index) => other.moved(index + 1));
@@ -130,7 +136,7 @@ export function startAnswer(user: User, chatId: string | null, prompt: string) {
   const unlimited = isUnlimited(user);
   if (!unlimited && active.has(user.id)) throw new AjaxError("Ajax is already answering you. Wait until it is done.", 429);
   if (messagesLeft(user) === 0) throw new AjaxError("You have used all your messages for today. Try again tomorrow.", 429);
-  if (!unlimited && line.length >= MAX_WAITING) throw new AjaxError("Many people are using Ajax right now. Try again in a while.", 503);
+  if (!unlimited && rankOf(user) === 2 && line.length >= MAX_WAITING) throw new AjaxError("Many people are using Ajax right now. Try again in a while.", 503);
 
   const now = Date.now();
   const title = prompt.replace(/\s+/g, " ").slice(0, 60);
@@ -174,7 +180,7 @@ export async function answer(
   };
   try {
     send({ type: "chat", id: chat.id, title: chat.title });
-    await takeTurn(user.id, user.role === "admin", signal, (place) => send({ type: "waiting", place }));
+    await takeTurn(rankOf(user), signal, (place) => send({ type: "waiting", place }));
     holding = true;
     signal.throwIfAborted();
     send({ type: "working" });

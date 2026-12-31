@@ -14,6 +14,7 @@ type ManagedUser = {
   must_change_password: number;
   cosycrafts_access: number;
   ajax_unlimited: number;
+  ajax_priority: number;
   registered_at: number | null;
 };
 
@@ -61,12 +62,19 @@ const auditActionLabels: Record<string, string> = {
   "account.register": "Account created by the user",
   "admin.user.delete": "Account deleted",
   "admin.signup.update": "New accounts opened or closed",
+  "admin.ajax_priority.update": "Ajax priority updated",
   "admin.ajax_unlimited.update": "Ajax limit updated",
   "admin.cosycrafts_access.update": "CosyCrafts access updated",
   "cosycrafts.product.create": "CosyCrafts product created",
   "cosycrafts.product.update": "CosyCrafts product updated",
   "cosycrafts.product.delete": "CosyCrafts product deleted",
 };
+
+type AjaxSetting = "unlimited" | "priority";
+const ajaxSettings = [
+  { setting: "priority", column: "ajax_priority", label: "Ajax priority" },
+  { setting: "unlimited", column: "ajax_unlimited", label: "Unlimited Ajax" },
+] as const;
 
 export default function AdminUserManagement({
   currentUserId,
@@ -292,18 +300,18 @@ export default function AdminUserManagement({
     setWorking(false);
   }
 
-  async function setAjaxUnlimited(user: ManagedUser, granted: boolean) {
+  async function setAjaxAccess(user: ManagedUser, setting: AjaxSetting, granted: boolean) {
     setWorking(true);
     setMessage("");
     const response = await fetch(`/api/my-space/admin/users/${user.id}/ajax-access`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", "x-my-space-request": "1" },
-      body: JSON.stringify({ granted }),
+      body: JSON.stringify({ setting, granted }),
     });
     const data = (await response.json()) as { error?: string };
-    if (!response.ok) setMessage(data.error ?? "Unable to update the Ajax limit.");
+    if (!response.ok) setMessage(data.error ?? "Unable to update the Ajax access.");
     else {
-      setMessage(granted ? `${user.username} can now use Ajax without limits.` : `${user.username} now has the usual Ajax limits.`);
+      setMessage(`Updated Ajax access for ${user.username}.`);
       await loadUsers();
     }
     setWorking(false);
@@ -471,12 +479,12 @@ export default function AdminUserManagement({
                       {t(user.cosycrafts_access === 1 ? "Remove CosyCrafts access" : "Grant CosyCrafts access")}
                     </button>
                   )}
-                  {user.role !== "admin" && (
-                    <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-emerald-300 hover:bg-white/10">
-                      <input type="checkbox" disabled={working} checked={user.ajax_unlimited === 1} onChange={(event) => void setAjaxUnlimited(user, event.target.checked)} className="h-4 w-4 accent-emerald-500" />
-                      {t("Unlimited Ajax")}
+                  {user.role !== "admin" && ajaxSettings.map(({ setting, column, label }) => (
+                    <label key={setting} className="flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-emerald-300 hover:bg-white/10">
+                      <input type="checkbox" disabled={working} checked={user[column] === 1} onChange={(event) => void setAjaxAccess(user, setting, event.target.checked)} className="h-4 w-4 accent-emerald-500" />
+                      {t(label)}
                     </label>
-                  )}
+                  ))}
                 {user.id !== currentUserId && user.role !== "admin" && (
                   <button
                     type="button"
