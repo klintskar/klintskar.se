@@ -40,7 +40,7 @@ export default async function Home() {
     <PageShell active="home">
       <section className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2">
         <div>
-          <Image src="/jacob.jpg" alt={about.portrait} width={440} height={440} priority className="h-28 w-28 rounded-2xl object-cover sm:h-36 sm:w-36" />
+          <Image src="/jacob-klintskar.jpg" alt={about.portrait} width={628} height={628} priority className="h-28 w-28 rounded-2xl object-cover sm:h-36 sm:w-36" />
           <h1 className="mt-8 text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-6xl">{about.title}</h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">{about.intro}</p>
           <div className="mt-8 flex flex-wrap gap-3">
