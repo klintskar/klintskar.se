@@ -184,6 +184,13 @@ export function getInformation(locale: Locale) {
           ),
         },
         {
+          title: say("When you talk to Ajax", "När du pratar med Ajax"),
+          text: say(
+            "Your chats, until you delete them. The AI runs on my computer, so they are not sent to an AI company. When Ajax looks something up, the search goes to DuckDuckGo and the pages it reads, without your name or IP address. I don't read your chats, but as the owner of the computer I technically could.",
+            "Dina chattar, tills du raderar dem. AI:n körs på min dator, så de skickas inte till något AI-företag. När Ajax letar upp något går sökningen till DuckDuckGo och sidorna den läser, utan ditt namn eller din IP-adress. Jag läser inte dina chattar, men som ägare av datorn skulle jag rent tekniskt kunna göra det.",
+          ),
+        },
+        {
           title: say("When you play", "När du spelar"),
           text: say(
             "The game servers save your player name, your character and, in their logs, chat and IP address.",

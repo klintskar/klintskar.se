@@ -13,6 +13,7 @@ type ManagedUser = {
   created_at: number;
   must_change_password: number;
   cosycrafts_access: number;
+  ajax_unlimited: number;
   registered_at: number | null;
 };
 
@@ -60,6 +61,7 @@ const auditActionLabels: Record<string, string> = {
   "account.register": "Account created by the user",
   "admin.user.delete": "Account deleted",
   "admin.signup.update": "New accounts opened or closed",
+  "admin.ajax_unlimited.update": "Ajax limit updated",
   "admin.cosycrafts_access.update": "CosyCrafts access updated",
   "cosycrafts.product.create": "CosyCrafts product created",
   "cosycrafts.product.update": "CosyCrafts product updated",
@@ -290,6 +292,23 @@ export default function AdminUserManagement({
     setWorking(false);
   }
 
+  async function setAjaxUnlimited(user: ManagedUser, granted: boolean) {
+    setWorking(true);
+    setMessage("");
+    const response = await fetch(`/api/my-space/admin/users/${user.id}/ajax-access`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "x-my-space-request": "1" },
+      body: JSON.stringify({ granted }),
+    });
+    const data = (await response.json()) as { error?: string };
+    if (!response.ok) setMessage(data.error ?? "Unable to update the Ajax limit.");
+    else {
+      setMessage(granted ? `${user.username} can now use Ajax without limits.` : `${user.username} now has the usual Ajax limits.`);
+      await loadUsers();
+    }
+    setWorking(false);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex gap-2 rounded-2xl border border-white/15 bg-white/5 p-2" role="tablist" aria-label={t("Administration sections")}>
@@ -451,6 +470,12 @@ export default function AdminUserManagement({
                     >
                       {t(user.cosycrafts_access === 1 ? "Remove CosyCrafts access" : "Grant CosyCrafts access")}
                     </button>
+                  )}
+                  {user.role !== "admin" && (
+                    <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-emerald-300 hover:bg-white/10">
+                      <input type="checkbox" disabled={working} checked={user.ajax_unlimited === 1} onChange={(event) => void setAjaxUnlimited(user, event.target.checked)} className="h-4 w-4 accent-emerald-500" />
+                      {t("Unlimited Ajax")}
+                    </label>
                   )}
                 {user.id !== currentUserId && user.role !== "admin" && (
                   <button

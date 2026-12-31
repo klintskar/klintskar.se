@@ -57,6 +57,11 @@ export default async function MySpacePage() {
             <h2 className="relative text-3xl font-bold">{t("Server manager")}</h2>
             <p className="relative mt-2 leading-7 text-slate-200">{t("See which servers are running and control the ones you have access to.")}</p>
           </Link>
+          <Link href="/ajax" className={tile}>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-emerald-500/35 to-transparent" />
+            <h2 className="relative text-xl font-bold">Ajax</h2>
+            <p className="relative mt-2 leading-7 text-slate-300">{t("Talk to the AI that runs on my computer.")}</p>
+          </Link>
           <Link href="/my-space/messages" className={tile}>
             <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-sky-500/35 to-transparent" />
             <h2 className="relative text-xl font-bold">{t("Messages")}</h2>

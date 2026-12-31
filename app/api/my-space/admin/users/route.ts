@@ -35,12 +35,16 @@ export async function GET() {
               AS must_change_password,
             CASE WHEN cosycrafts_access.user_id IS NULL THEN 0 ELSE 1 END
               AS cosycrafts_access,
+            CASE WHEN ajax_unlimited.user_id IS NULL THEN 0 ELSE 1 END
+              AS ajax_unlimited,
             self_registered.created_at AS registered_at
           FROM user
           LEFT JOIN account_security
             ON account_security.user_id = user.id
           LEFT JOIN cosycrafts_access
             ON cosycrafts_access.user_id = user.id
+          LEFT JOIN ajax_unlimited
+            ON ajax_unlimited.user_id = user.id
           LEFT JOIN self_registered
             ON self_registered.user_id = user.id
           ORDER BY user.name COLLATE NOCASE, user.username COLLATE NOCASE
