@@ -6,7 +6,7 @@ import type { Locale } from "./i18n";
  * a new job or project.
  */
 export const contact = {
-  email: "name@example.com",
+  emailCode: "bW9jLmVscG1heGVAZW1hbg==", // see hidden-contact.ts
   github: "https://github.com/klintskar",
   linkedin: "https://www.linkedin.com/in/jacob-klintsk%C3%A4r-b02868296/",
 };
@@ -24,6 +24,7 @@ export function getPortfolio(locale: Locale) {
       "Jag heter Jacob Klintskär och går femte och sista året på civilingenjörsprogrammet i informationsteknologi vid Uppsala universitet. Jag gör mitt examensarbete och tar examen sommaren 2027.",
     ),
     emailMe: say("Email me", "Mejla mig"),
+    showEmail: say("Show email address", "Visa mejladressen"),
     portrait: say("Portrait of Jacob Klintskär", "Porträtt av Jacob Klintskär"),
 
     thesis: {

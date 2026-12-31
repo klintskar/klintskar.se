@@ -43,6 +43,7 @@ const swedish: Record<string, string> = {
   "Unable to delete the account.": "Det gick inte att ta bort kontot.",
   "Unable to change the setting.": "Det gick inte att ändra inställningen.",
   "Something went wrong.": "Något gick fel.",
+  "Email Vera": "Mejla Vera",
   "Choose language": "Välj språk",
   "Close": "Stäng",
   "Language": "Språk",

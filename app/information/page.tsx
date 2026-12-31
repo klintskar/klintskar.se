@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HiddenContact from "../components/HiddenContact";
 import PageShell from "../components/PageShell";
 import { getServerLocale } from "@/lib/i18n-server";
 import { getInformation } from "@/lib/information";
@@ -133,7 +134,7 @@ export default async function InformationPage() {
 
       <section className="mb-16 rounded-2xl border border-white/10 bg-gradient-to-br from-emerald-500/25 to-[#0c1626] to-60% p-7 sm:p-12">
         <h2 className={heading}>{info.contact.heading}</h2>
-        <a href={`mailto:${info.contact.email}`} className={`mt-4 inline-block text-lg break-all ${link}`}>{info.contact.email}</a>
+        <HiddenContact code={info.contact.emailCode} className={`mt-4 inline-block text-lg break-all ${link}`}>{info.contact.show}</HiddenContact>
       </section>
     </PageShell>
   );

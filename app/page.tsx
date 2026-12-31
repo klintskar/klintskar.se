@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getServerLocale } from "@/lib/i18n-server";
 import { contact, getPortfolio } from "@/lib/portfolio";
+import HiddenContact from "./components/HiddenContact";
 import PageShell from "./components/PageShell";
 import PortfolioTerminal from "./components/PortfolioTerminal";
 import { getServerStatus } from "./lib/server-status";
@@ -44,7 +45,7 @@ export default async function Home() {
           <h1 className="mt-8 text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-6xl">{about.title}</h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">{about.intro}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`mailto:${contact.email}`} className="rounded-full bg-emerald-500 px-6 py-3 font-bold text-[#050b14] transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{about.emailMe}</a>
+            <HiddenContact code={contact.emailCode} open className="rounded-full bg-emerald-500 px-6 py-3 font-bold text-[#050b14] transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{about.emailMe}</HiddenContact>
             <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className={outlined}>LinkedIn</a>
             <a href={contact.github} target="_blank" rel="noopener noreferrer" className={outlined}>GitHub</a>
           </div>
@@ -158,7 +159,7 @@ export default async function Home() {
 
       <section id="contact" className="border-t border-white/15 py-20 sm:py-28">
         <h2 className={heading}>{about.contactHeading}</h2>
-        <p className="mt-6"><a href={`mailto:${contact.email}`} className="text-xl font-bold break-all text-emerald-300 underline decoration-2 underline-offset-8 transition hover:text-white sm:text-4xl">{contact.email}</a></p>
+        <p className="mt-6"><HiddenContact code={contact.emailCode} className="text-xl font-bold break-all text-emerald-300 underline decoration-2 underline-offset-8 transition hover:text-white sm:text-4xl">{about.showEmail}</HiddenContact></p>
       </section>
     </PageShell>
   );

@@ -219,7 +219,8 @@ export function getInformation(locale: Locale) {
 
     contact: {
       heading: say("Found a problem, or have a question?", "Hittat ett fel, eller har du en fråga?"),
-      email: contact.email,
+      emailCode: contact.emailCode,
+      show: say("Show email address", "Visa mejladressen"),
     },
   };
 }

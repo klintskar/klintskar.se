@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HiddenContact from "@/app/components/HiddenContact";
 import CosyCraftsStorefront from "@/app/components/CosyCraftsStorefront";
 import { listCosyCraftsProducts } from "@/lib/cosycrafts";
 import { getServerTranslator } from "@/lib/i18n-server";
@@ -20,8 +21,8 @@ export default async function CosyCraftsPage() {
         <h1 className="mt-5 font-serif text-5xl font-black tracking-tight text-pink-950 sm:text-7xl">CosyCraftsByVera</h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-pink-900/75">{t("Discover handmade crochet creations. Contact Vera to ask a question or place an order.")}</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <a href="sms:+46701234567" className="rounded-full bg-pink-700 px-5 py-3 font-bold text-white hover:bg-pink-800">{t("SMS Vera")}: 070-123 45 67</a>
-          <a href="mailto:vera@example.com" className="rounded-full border border-pink-300 bg-white/80 px-5 py-3 font-bold text-pink-900 hover:bg-white">vera@example.com</a>
+          <HiddenContact code="NzY1NDMyMTA3NjQr" scheme="sms" className="rounded-full bg-pink-700 px-5 py-3 font-bold text-white hover:bg-pink-800">{t("SMS Vera")}</HiddenContact>
+          <HiddenContact code="bW9jLmVscG1heGVAYXJldg==" className="rounded-full border border-pink-300 bg-white/80 px-5 py-3 font-bold text-pink-900 hover:bg-white">{t("Email Vera")}</HiddenContact>
         </div>
         <p className="mt-4 text-xs font-semibold text-pink-700">{t("Prototype contact details")}</p>
       </header>

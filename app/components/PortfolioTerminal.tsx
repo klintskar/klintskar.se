@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { reveal } from "@/lib/hidden-contact";
 import { contact, getPortfolio } from "@/lib/portfolio";
 import type { ServerStatus, ServiceStatus } from "../lib/server-status";
 import { useLanguage } from "./LanguageRuntime";
@@ -57,7 +58,7 @@ export default function PortfolioTerminal({ services }: { services: ServiceStatu
         return about.skills.map((group) => ({ text: `${group.name}: ${group.items.join(", ")}` }));
       case "contact":
         return [
-          { text: contact.email, href: `mailto:${contact.email}` },
+          { text: reveal(contact.emailCode), href: `mailto:${reveal(contact.emailCode)}` },
           { text: "LinkedIn", href: contact.linkedin },
           { text: "GitHub", href: contact.github },
         ];
