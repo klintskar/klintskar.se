@@ -3,16 +3,12 @@
 export type SignupField = "name" | "username" | "email" | "password";
 export type SignupValues = Record<SignupField, string>;
 
-export const MIN_PASSWORD_LENGTH = 12;
+export const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;
 
 // Names that could make somebody look like the owner of the site
 const RESERVED = /admin|klintsk|moderator|support|webmaster/;
 const RESERVED_EXACT = new Set(["root", "system", "server", "owner", "staff", "jacob", "null", "undefined", "api", "bilum"]);
-const COMMON_PASSWORDS = new Set([
-  "password", "passwort", "lösenord", "losenord", "qwerty", "qwertyuiop", "asdfghjkl", "letmein", "welcome",
-  "minecraft", "iloveyou", "abcdefghijkl", "abcdefghijklm", "hejhej", "hejhejhej", "sommar", "klintskar", "dragontopia", "bilum",
-]);
 
 /** Everything must be plain text and nothing else may be sent along. */
 export function readSignup(body: unknown): { values: SignupValues; trap: boolean } | null {
@@ -50,16 +46,13 @@ export function checkSignup({ name, username, email, password }: SignupValues): 
   ) {
     return { field: "email", error: "Enter a valid email address." };
   }
-  if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH || /\p{Cc}/u.test(password)) {
-    return { field: "password", error: "Use at least 12 characters." };
+  if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+    return { field: "password", error: "Use at least 8 characters." };
   }
   const lowered = password.toLowerCase();
   const mailbox = email.split("@")[0];
   if (lowered.includes(username) || (mailbox.length > 3 && lowered.includes(mailbox))) {
     return { field: "password", error: "The password must not contain your username or email." };
-  }
-  if (new Set(lowered).size < 6 || COMMON_PASSWORDS.has(lowered.replace(/[^\p{L}]/gu, "")) || /^\d+$/.test(password)) {
-    return { field: "password", error: "That password is too easy to guess. Try a few random words." };
   }
   return null;
 }

@@ -10,7 +10,7 @@ const FIELDS: { field: SignupField; label: string; hint: string; type: string; a
   { field: "name", label: "Name", hint: "", type: "text", autoComplete: "name", maxLength: 50 },
   { field: "username", label: "Username", hint: "3–20 characters: a–z, numbers and underscores.", type: "text", autoComplete: "username", maxLength: 20 },
   { field: "email", label: "Email", hint: "Use your real address. I need it if you forget your password.", type: "email", autoComplete: "email", maxLength: 254 },
-  { field: "password", label: "Password", hint: "At least 12 characters. A few random words work well.", type: "password", autoComplete: "new-password", maxLength: 128 },
+  { field: "password", label: "Password", hint: "At least 8 characters, without your username or email.", type: "password", autoComplete: "new-password", maxLength: 128 },
 ];
 
 export default function SignupForm() {
