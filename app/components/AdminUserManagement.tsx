@@ -109,8 +109,8 @@ export default function AdminUserManagement({
       ));
   });
 
+  // The list stays on screen while it is fetched again, so the page does not jump.
   const loadUsers = useCallback(async () => {
-    setLoading(true);
     const response = await fetch("/api/my-space/admin/users", {
       cache: "no-store",
     });
@@ -406,9 +406,10 @@ export default function AdminUserManagement({
       </section>
 
       {message && (
-        <p className="rounded-xl border border-white/15 bg-white/5 p-4 text-sm">
-          {t(message)}
-        </p>
+        <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex w-fit max-w-xl items-center gap-3 rounded-xl border border-white/20 bg-[#13233a] py-2 pr-2 pl-4 text-sm shadow-2xl shadow-black/60">
+          <span>{t(message)}</span>
+          <button type="button" onClick={() => setMessage("")} aria-label={t("Close")} className="rounded-lg px-3 py-2 text-slate-300 hover:bg-white/10">✕</button>
+        </div>
       )}
 
       <section className={`${tab === "accounts" ? "" : "hidden"} rounded-3xl border border-white/15 bg-[#0c1626] p-7 shadow-xl shadow-black/20 sm:p-10`}>
