@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import PageShell from "../components/PageShell";
 import SignOutButton from "../components/SignOutButton";
 import { auth } from "@/lib/auth";
-import { mustChangePassword } from "@/lib/current-user";
+import { mustChangePassword, mustSetUpTwoFactor } from "@/lib/current-user";
 import Link from "next/link";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getServerTranslator } from "@/lib/i18n-server";
@@ -27,6 +27,7 @@ export default async function MySpacePage() {
   if (mustChangePassword(session.user.id)) {
     redirect("/my-space/change-password");
   }
+  if (mustSetUpTwoFactor(session.user)) redirect("/my-space/security");
 
   const unreadMessages = getUnreadMessageCount(session.user);
   const running = (await getServerStatus()).results.filter((service) => service.online);
@@ -69,6 +70,13 @@ export default async function MySpacePage() {
               <p className="relative mt-2 leading-7 text-slate-300">{t("Create accounts and manage personalized service access.")}</p>
             </Link>
           )}
+          <Link href="/my-space/security" className={tile}>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-amber-500/30 to-transparent" />
+            <h2 className="relative text-xl font-bold">{t("Two-step sign-in")}</h2>
+            <p className="relative mt-2 leading-7 text-slate-300">
+              {t(session.user.twoFactorEnabled ? "On. A code from your phone protects your account." : "Off. Protect your account with a code from your phone.")}
+            </p>
+          </Link>
           {hasCosyCraftsAccess && (
             <Link href="/my-space/cosycrafts" className={tile}>
               <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-pink-500/45 to-transparent" />

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import MessagingPanel from "@/app/components/MessagingPanel";
 import { auth } from "@/lib/auth";
-import { mustChangePassword } from "@/lib/current-user";
+import { mustChangePassword, mustSetUpTwoFactor } from "@/lib/current-user";
 import { getServerTranslator } from "@/lib/i18n-server";
 
 export default async function MessagesPage() {
@@ -11,6 +11,7 @@ export default async function MessagesPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/my-space/login");
   if (mustChangePassword(session.user.id)) redirect("/my-space/change-password");
+  if (mustSetUpTwoFactor(session.user)) redirect("/my-space/security");
 
   return (
     <main className="flex-1 relative isolate overflow-hidden bg-[#050b14] px-5 py-10 text-white"><div className="site-aurora" aria-hidden />

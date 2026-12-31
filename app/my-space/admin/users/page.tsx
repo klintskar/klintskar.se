@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { mustChangePassword } from "@/lib/current-user";
+import { mustChangePassword, mustSetUpTwoFactor } from "@/lib/current-user";
 import AdminUserManagement from "@/app/components/AdminUserManagement";
 import { getServerTranslator } from "@/lib/i18n-server";
 
@@ -19,6 +19,7 @@ export default async function AdminUsersPage() {
   if (mustChangePassword(session.user.id)) {
     redirect("/my-space/change-password");
   }
+  if (mustSetUpTwoFactor(session.user)) redirect("/my-space/security");
 
   if (session.user.role !== "admin") {
     redirect("/my-space");

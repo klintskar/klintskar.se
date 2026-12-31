@@ -1,7 +1,7 @@
 # Klintskär
 
 Self-hosted Next.js website with a personalized My Space hub, administrator
-messaging, administrator-managed accounts, and a server manager
+messaging, administrator-managed accounts, two-step sign-in, and a server manager
 for the game servers on the same computer.
 
 ## Requirements
@@ -70,7 +70,14 @@ SERVER_MANAGER_SOCKET=/run/server-manager/web.sock
 
 Everybody who is signed in sees which servers run. Administrators give the
 permissions console, start, stop, files, and backup per server under
-**Manage accounts**. Administrators themselves can do everything.
+**Manage accounts**. Administrators themselves can do everything after they have
+turned on two-step sign-in under **My Space**.
+
+Lost both the phone and the backup codes? Run this on the server:
+
+```bash
+npm run disable-two-factor -- USERNAME
+```
 
 ## Data
 

@@ -20,5 +20,12 @@ export function accessErrorResponse(error: unknown) {
     );
   }
 
+  if (error.reason === "two_factor_required") {
+    return NextResponse.json(
+      { error: "Turn on two-step sign-in first." },
+      { status: 403 },
+    );
+  }
+
   return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 }

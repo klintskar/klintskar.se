@@ -75,6 +75,9 @@ export async function POST(request: Request, { params }: RouteContext) {
         )
         .run(userId, Date.now());
 
+      // Also the way back in for somebody who lost their phone.
+      database.prepare("DELETE FROM twoFactor WHERE userId = ?").run(userId);
+      database.prepare("UPDATE user SET twoFactorEnabled = 0 WHERE id = ?").run(userId);
       database.prepare("DELETE FROM session WHERE userId = ?").run(userId);
     });
 

@@ -7,7 +7,8 @@ export class AccessError extends Error {
     public readonly reason:
       | "unauthenticated"
       | "forbidden"
-      | "password_change_required",
+      | "password_change_required"
+      | "two_factor_required",
   ) {
     super(reason);
   }
@@ -35,11 +36,20 @@ export function mustChangePassword(userId: string) {
   return row?.must_change_password === 1;
 }
 
+/** Administrators control everything, so a password alone is not enough for them. */
+export function mustSetUpTwoFactor(user: { role?: string | null; twoFactorEnabled?: boolean | null }) {
+  return user.role === "admin" && !user.twoFactorEnabled;
+}
+
 export async function requireMySpaceUser() {
   const user = await requireUser();
 
   if (mustChangePassword(user.id)) {
     throw new AccessError("password_change_required");
+  }
+
+  if (mustSetUpTwoFactor(user)) {
+    throw new AccessError("two_factor_required");
   }
 
   return user;

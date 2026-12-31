@@ -488,7 +488,7 @@ export default function AdminUserManagement({
             {t(`Reset password for ${resetUser.username}`)}
           </h2>
           <p className="mt-2 text-sm text-slate-300">
-            {t("This signs the user out and requires them to choose a new password.")}
+            {t("This signs the user out, turns off two-step sign-in and requires them to choose a new password.")}
           </p>
           <form className="mt-5 flex flex-col gap-3" onSubmit={resetAccountPassword}>
             <label>

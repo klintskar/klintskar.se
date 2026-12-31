@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { admin, username } from "better-auth/plugins";
+import { admin, twoFactor, username } from "better-auth/plugins";
 import { database } from "./database";
 import {
   isAccountLocked,
@@ -21,7 +21,13 @@ function getUsername(body: unknown) {
   return typeof username === "string" ? username : null;
 }
 
+const MONTH = 30 * 24 * 60 * 60;
+// When this device last gave a code. The plugin renews a trusted device at every
+// sign-in, so without this a device in regular use would never be asked again.
+const CODE_COOKIE = "code_given";
+
 export const auth = betterAuth({
+  appName: "Klintskär",
   database,
 
   baseURL: process.env.BETTER_AUTH_URL,
@@ -40,6 +46,9 @@ export const auth = betterAuth({
     },
   },
 
+  // A session is not extended, so everybody signs in again after 30 days.
+  session: { expiresIn: MONTH, disableSessionRefresh: true },
+
   rateLimit: {
     enabled: true,
     window: 15 * 60,
@@ -49,6 +58,8 @@ export const auth = betterAuth({
         window: 15 * 60,
         max: 20,
       },
+      "/two-factor/verify-totp": { window: 15 * 60, max: 20 },
+      "/two-factor/verify-backup-code": { window: 15 * 60, max: 20 },
     },
   },
 
@@ -65,9 +76,48 @@ export const auth = betterAuth({
           message: "Invalid username or password.",
         });
       }
+
+      const trusted = await ctx.getSignedCookie(
+        ctx.context.createAuthCookie("trust_device").name,
+        ctx.context.secret,
+      );
+      const given = Number(
+        await ctx.getSignedCookie(
+          ctx.context.createAuthCookie(CODE_COOKIE).name,
+          ctx.context.secret,
+        ),
+      );
+      if (trusted && !(given > Date.now() - MONTH * 1000)) {
+        database
+          .prepare("DELETE FROM verification WHERE identifier = ?")
+          .run(trusted.split("!")[1] ?? "");
+      }
     }),
 
     after: createAuthMiddleware(async (ctx) => {
+      if (
+        ctx.path === "/two-factor/verify-totp" ||
+        ctx.path === "/two-factor/verify-backup-code"
+      ) {
+        const verified = ctx.context.newSession;
+        writeAuditEvent({
+          actorUserId: verified?.user.id,
+          targetUserId: verified?.user.id,
+          action: "auth.two_factor",
+          outcome: verified ? "success" : "failure",
+        });
+        if (verified) {
+          const cookie = ctx.context.createAuthCookie(CODE_COOKIE, { maxAge: MONTH });
+          await ctx.setSignedCookie(
+            cookie.name,
+            String(Date.now()),
+            ctx.context.secret,
+            cookie.attributes,
+          );
+        }
+        return;
+      }
+
       if (ctx.path !== "/sign-in/username") {
         return;
       }
@@ -102,6 +152,7 @@ export const auth = betterAuth({
   plugins: [
     username(),
     admin(),
+    twoFactor(),
     nextCookies(),
   ],
 });
