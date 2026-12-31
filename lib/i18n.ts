@@ -377,6 +377,7 @@ const swedish: Record<string, string> = {
   "Type the code from the app": "Skriv koden från appen",
   "Undo": "Ångra",
   "Update": "Uppdatera",
+  "Update ARK, create maps and restart them all.": "Uppdatera ARK, skapa kartor och starta om alla.",
   "Update from GitHub": "Uppdatera från GitHub",
   "Update from GitHub?": "Uppdatera från GitHub?",
   "Use a backup code instead": "Använd en reservkod i stället",

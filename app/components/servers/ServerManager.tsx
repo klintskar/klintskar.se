@@ -203,6 +203,12 @@ export default function ServerManager({ admin }: { admin: boolean }) {
                 <Row key={item.id} server={item} working={jobs.some((job) => job.server === item.id && job.state === "running")} open={() => go(item.id)} changed={() => void load()} failed={setFailure} />
               ))}
             </ul>
+            {admin && (folder === null || listed.some((item) => item.kind === "ark")) && (
+              <button type="button" onClick={() => go("ark-tools")} className="mt-6 flex w-full items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-4 text-left hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-400 md:hidden">
+                <span><span className="block font-semibold">{t("ARK tools")}</span><span className="block text-sm text-slate-400">{t("Update ARK, create maps and restart them all.")}</span></span>
+                <span aria-hidden>→</span>
+              </button>
+            )}
             {folder === null && <div className="mt-8 md:hidden"><Memory overview={overview} /></div>}
             {folder === null && <Activity jobs={jobs} admin={admin} />}
           </div>
