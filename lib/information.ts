@@ -1,0 +1,185 @@
+import type { Locale } from "./i18n";
+import { contact } from "./portfolio";
+
+/**
+ * Everything the information page says, in English and Swedish. The game rules
+ * are written by hand: change them here when the servers' settings change.
+ */
+export function getInformation(locale: Locale) {
+  const say = (en: string, sv: string) => (locale === "sv" ? sv : en);
+
+  return {
+    title: say("What you find here, and how it works.", "Vad som finns här, och hur det fungerar."),
+    intro: say(
+      "klintskar.se is my own website, on my own computer at home. It is my portfolio, and the place where my friends find our game servers.",
+      "klintskar.se är min egen hemsida, på min egen dator hemma. Den är min portfolio och platsen där mina vänner hittar våra spelservrar.",
+    ),
+    contents: say("On this page", "På sidan"),
+
+    play: {
+      id: "play",
+      heading: say("Play on the servers", "Spela på servrarna"),
+      text: say("The server status page shows what is running right now.", "På sidan Serverstatus ser du vad som är igång just nu."),
+      link: say("See server status", "Se serverstatus"),
+      games: [
+        {
+          name: "BILUM",
+          game: "Minecraft: Java Edition",
+          steps: [
+            say("Open Minecraft and choose Multiplayer, then Add Server.", "Öppna Minecraft och välj Flera spelare och sedan Lägg till server."),
+            say("Type klintskar.se as the server address.", "Skriv klintskar.se som serveradress."),
+            say("Use the same game version as the server. If they differ, the game tells you which one is needed.", "Använd samma spelversion som servern. Skiljer de sig åt säger spelet vilken som behövs."),
+          ],
+          facts: [say("Survival without mods", "Survival utan moddar"), say("Hard difficulty", "Svårighetsgrad: svår"), say("Up to 20 players", "Upp till 20 spelare")],
+        },
+        {
+          name: "Dragontopia",
+          game: "ARK: Survival Ascended",
+          steps: [
+            say("Open the list of unofficial servers in the game.", "Öppna listan med inofficiella servrar i spelet."),
+            say("Search for bob (Dragontopia).", "Sök efter bob (Dragontopia)."),
+            say("Type the password. Ask me if you don't have it.", "Skriv lösenordet. Fråga mig om du inte har det."),
+          ],
+          facts: [
+            say("Players against the world (PvE)", "Spelare mot världen (PvE)"),
+            say("Taming and gathering 2×", "Tämjning och insamling 2×"),
+            say("Hatching and growing up 10×", "Kläckning och uppväxt 10×"),
+          ],
+        },
+      ],
+    },
+
+    account: {
+      id: "account",
+      heading: say("Accounts", "Konton"),
+      items: [
+        {
+          title: say("Who needs one?", "Vem behöver ett?"),
+          text: say(
+            "Only people who help with the servers. You don't need an account to play, look at the map or see the server status.",
+            "Bara den som hjälper till med servrarna. Du behöver inget konto för att spela, titta på kartan eller se serverstatus.",
+          ),
+        },
+        {
+          title: say("How do I get one?", "Hur får jag ett?"),
+          text: say(
+            "I create every account myself. Email me and tell me who you are and what you want to do.",
+            "Jag skapar alla konton själv. Mejla mig och berätta vem du är och vad du vill göra.",
+          ),
+        },
+        {
+          title: say("What can I do with it?", "Vad kan jag göra med det?"),
+          text: say(
+            "In My Space you can write to me and see which servers are running. I can also let you use the console, or start and stop a certain server.",
+            "I Min sida kan du skriva till mig och se vilka servrar som är igång. Jag kan också låta dig använda konsolen, eller starta och stoppa en viss server.",
+          ),
+        },
+        {
+          title: say("I forgot my password", "Jag har glömt lösenordet"),
+          text: say(
+            "Email me. You get a temporary password and choose a new one when you sign in.",
+            "Mejla mig. Du får ett tillfälligt lösenord och väljer ett nytt när du loggar in.",
+          ),
+        },
+      ],
+    },
+
+    questions: {
+      id: "questions",
+      heading: say("Common questions", "Vanliga frågor"),
+      items: [
+        {
+          title: say("A server is offline. What do I do?", "En server är offline. Vad gör jag?"),
+          text: say(
+            "Wait a few minutes first. It may be restarting, and an ARK map can take several minutes to start. Still offline? Email me.",
+            "Vänta några minuter först. Den kan hålla på att starta om, och en ARK-karta kan behöva flera minuter. Är den fortfarande offline? Mejla mig.",
+          ),
+        },
+        {
+          title: say("Can our world disappear?", "Kan vår värld försvinna?"),
+          text: say(
+            "The servers in use are backed up every night, and an encrypted copy is stored outside my home every week. If something breaks, up to a day of play can be lost.",
+            "Servrarna som används säkerhetskopieras varje natt, och varje vecka sparas en krypterad kopia utanför mitt hem. Går något sönder kan upp till ett dygns spel gå förlorat.",
+          ),
+        },
+        {
+          title: say("Why does the browser say that the map is not secure?", "Varför säger webbläsaren att kartan inte är säker?"),
+          text: say(
+            "The BILUM map has its own address without encryption. It only shows the Minecraft world, and you never type anything secret there.",
+            "BILUM-kartan har en egen adress utan kryptering. Den visar bara Minecraft-världen, och du skriver aldrig något hemligt där.",
+          ),
+        },
+        {
+          title: say("What is CosyCraftsByVera?", "Vad är CosyCraftsByVera?"),
+          text: say("Vera's own page with crocheted things, which lives on this website.", "Veras egen sida med virkade saker, som finns här på hemsidan."),
+          link: { href: "/cosycrafts", label: say("Visit CosyCraftsByVera", "Besök CosyCraftsByVera") },
+        },
+      ],
+    },
+
+    privacy: {
+      id: "privacy",
+      heading: say("What is saved about you", "Vad som sparas om dig"),
+      text: say(
+        "The website has no ads and no visitor statistics, and I don't sell or share anything about you.",
+        "Hemsidan har ingen reklam och ingen besöksstatistik, och jag säljer eller delar inget om dig.",
+      ),
+      rows: [
+        {
+          title: say("Everybody who visits", "Alla som besöker sidan"),
+          text: say("A cookie that remembers your language, if you change it.", "En kaka som minns ditt språk, om du byter."),
+        },
+        {
+          title: say("If you have an account", "Om du har ett konto"),
+          text: say(
+            "Your name, username and messages to me. Your password is stored so that nobody can read it, not even me. Cookies keep you signed in.",
+            "Ditt namn, ditt användarnamn och dina meddelanden till mig. Lösenordet sparas så att ingen kan läsa det, inte ens jag. Kakor håller dig inloggad.",
+          ),
+        },
+        {
+          title: say("When you sign in", "När du loggar in"),
+          text: say(
+            "The time, your IP address and which browser you use. What you do with the servers is also logged, so that I can see what happened if something goes wrong.",
+            "Tiden, din IP-adress och vilken webbläsare du använder. Det du gör med servrarna loggas också, så att jag kan se vad som hänt om något går fel.",
+          ),
+        },
+        {
+          title: say("When you play", "När du spelar"),
+          text: say(
+            "The game servers save your player name, your character and, in their logs, chat and IP address.",
+            "Spelservrarna sparar ditt spelarnamn, din figur och, i sina loggar, chatt och IP-adress.",
+          ),
+        },
+      ],
+      remove: say(
+        "Do you want to know what is saved about you, or have it removed? Email me.",
+        "Vill du veta vad som finns sparat om dig, eller få det borttaget? Mejla mig.",
+      ),
+    },
+
+    built: {
+      id: "built",
+      heading: say("How it is built", "Så är det byggt"),
+      text: say(
+        "Everything runs on one Linux computer at home: the website, the map and the game servers. I control it with a server manager that starts, stops and backs up the servers, both on the computer and here on the website.",
+        "Allt körs på en Linuxdator hemma: hemsidan, kartan och spelservrarna. Jag styr den med en serverhanterare som startar, stoppar och säkerhetskopierar servrarna, både på datorn och här på hemsidan.",
+      ),
+      ai: say(
+        "I build the website and the server manager with the help of AI. It is a way for me to learn to use AI responsibly, and to learn about sign-in, permissions and backups in practice.",
+        "Jag bygger hemsidan och serverhanteraren med hjälp av AI. Det är ett sätt för mig att lära mig använda AI ansvarsfullt, och att lära mig om inloggning, behörigheter och säkerhetskopior i praktiken.",
+      ),
+      facts: [
+        [say("Computer", "Dator"), "Intel Core i7-9700K, 32 GB RAM"],
+        [say("System", "System"), "Debian Linux"],
+        [say("Website", "Hemsida"), "Next.js, React, TypeScript, SQLite"],
+        [say("Server manager", "Serverhanterare"), "Python, GTK, systemd"],
+        [say("Map", "Karta"), "BlueMap"],
+      ],
+    },
+
+    contact: {
+      heading: say("Found a problem, or have a question?", "Hittat ett fel, eller har du en fråga?"),
+      email: contact.email,
+    },
+  };
+}
