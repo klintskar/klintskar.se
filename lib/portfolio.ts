@@ -6,7 +6,8 @@ import type { Locale } from "./i18n";
  * a new job or project.
  */
 export const contact = {
-  emailCode: "bW9jLmVscG1heGVAZW1hbg==", // see hidden-contact.ts
+  // Scrambled, see hidden-contact.ts. Without a value the pages show name@example.com.
+  emailCode: process.env.NEXT_PUBLIC_CONTACT_EMAIL_CODE || "bW9jLmVscG1heGVAZW1hbg==",
   github: "https://github.com/klintskar",
   linkedin: "https://www.linkedin.com/in/jacob-klintsk%C3%A4r-b02868296/",
 };

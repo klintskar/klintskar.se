@@ -2,6 +2,7 @@
 
 #my space
 /data/
+/PROJECT_CONTEXT.md
 .env
 .env.local
 *.db
