@@ -26,7 +26,7 @@ function Tech({ items }: { items: string[] }) {
 
 export default async function Home() {
   const about = getPortfolio(await getServerLocale());
-  const { thesis, server } = about;
+  const { thesis, course, server } = about;
   const { results, memory } = await getServerStatus();
   const players = results.reduce((sum, service) => sum + (service.players ?? 0), 0);
   const live = [
@@ -53,16 +53,26 @@ export default async function Home() {
         <PortfolioTerminal services={results} />
       </section>
 
-      <section id="thesis" className="reveal grid gap-12 rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-500/25 via-[#0c1626] to-[#0c1626] p-6 sm:p-12 lg:grid-cols-[1.15fr_1fr]">
+      <section id="thesis" className="reveal grid gap-x-12 gap-y-6 rounded-3xl border border-white/10 bg-[#0c1626] p-6 sm:p-12 lg:grid-cols-[1fr_1.15fr]">
         <div>
           <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">{thesis.heading}</h2>
           <p className="mt-4 font-semibold text-emerald-300">{thesis.where}</p>
-          {thesis.text.map((paragraph) => <p key={paragraph} className="mt-5 leading-7 text-slate-200">{paragraph}</p>)}
         </div>
-        <div role="img" aria-label={thesis.demo.label} className="flex flex-col justify-center gap-6">
-          <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-sky-600 px-5 py-3">{thesis.demo.question}</p>
+        <div className="space-y-5">
+          {thesis.text.map((paragraph) => <p key={paragraph} className="leading-7 text-slate-200">{paragraph}</p>)}
+        </div>
+      </section>
+
+      <section id="project-course" className="reveal mt-8 grid gap-12 rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-500/25 via-[#0c1626] to-[#0c1626] p-6 sm:p-12 lg:grid-cols-[1.15fr_1fr]">
+        <div>
+          <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">{course.heading}</h2>
+          <p className="mt-4 font-semibold text-emerald-300">{course.where}</p>
+          {course.text.map((paragraph) => <p key={paragraph} className="mt-5 leading-7 text-slate-200">{paragraph}</p>)}
+        </div>
+        <div role="img" aria-label={course.demo.label} className="flex flex-col justify-center gap-6">
+          <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-sky-600 px-5 py-3">{course.demo.question}</p>
           <div>
-            <p className="text-sm text-slate-300">{thesis.demo.finding}</p>
+            <p className="text-sm text-slate-300">{course.demo.finding}</p>
             <div className="mt-3 grid grid-cols-6 gap-2">
               {Array.from({ length: 18 }, (_, index) => {
                 const found = index === 4 || index === 13;
@@ -75,9 +85,9 @@ export default async function Home() {
             </div>
           </div>
           <div className="mr-auto max-w-[85%] rounded-2xl rounded-bl-sm bg-white/10 px-5 py-3">
-            <p>{thesis.demo.answer}</p>
+            <p>{course.demo.answer}</p>
             <p className="mt-3 flex gap-2 text-sm font-semibold">
-              {[1, 2].map((number) => <span key={number} className="rounded-md bg-emerald-400 px-2.5 py-1 text-[#050b14]">{thesis.demo.source} {number}</span>)}
+              {[1, 2].map((number) => <span key={number} className="rounded-md bg-emerald-400 px-2.5 py-1 text-[#050b14]">{course.demo.source} {number}</span>)}
             </p>
           </div>
         </div>

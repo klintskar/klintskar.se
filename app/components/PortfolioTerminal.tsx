@@ -9,7 +9,7 @@ import { useLanguage } from "./LanguageRuntime";
 type Line = { text: string; href?: string; tone?: "good" | "bad" | "strong" };
 type Entry = { id: number; command: string; lines: Line[] };
 
-const commands = ["whoami", "thesis", "jobs", "projects", "skills", "status", "contact"];
+const commands = ["whoami", "thesis", "course", "jobs", "projects", "skills", "status", "contact"];
 const tones = { good: "text-emerald-300", bad: "text-rose-300", strong: "font-bold text-white" };
 
 export default function PortfolioTerminal({ services }: { services: ServiceStatus[] }) {
@@ -45,6 +45,8 @@ export default function PortfolioTerminal({ services }: { services: ServiceStatu
         return [{ text: about.intro }];
       case "thesis":
         return [{ text: about.thesis.where, tone: "strong" }, { text: about.thesis.short }];
+      case "course":
+        return [{ text: about.course.where, tone: "strong" }, { text: about.course.short }];
       case "jobs":
         return about.jobs.flatMap((job) => [
           { text: `${job.when}  ${job.place}`, tone: "strong" as const },

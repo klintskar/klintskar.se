@@ -20,8 +20,8 @@ export function getPortfolio(locale: Locale) {
       "Jag bygger AI‑verktyg och driver mina egna servrar.",
     ),
     intro: say(
-      "I'm Jacob Klintskär, in my fifth and final year of a Master of Science in Engineering in Information Technology at Uppsala University. I'm doing my master thesis and graduate in summer 2027.",
-      "Jag heter Jacob Klintskär och går femte och sista året på civilingenjörsprogrammet i informationsteknologi vid Uppsala universitet. Jag gör mitt examensarbete och tar examen sommaren 2027.",
+      "I'm Jacob Klintskär, in my fifth and final year of a Master of Science in Engineering in Information Technology at Uppsala University. I'm doing my master thesis in spring 2027 and graduate that summer.",
+      "Jag heter Jacob Klintskär och går femte och sista året på civilingenjörsprogrammet i informationsteknologi vid Uppsala universitet. Jag gör mitt examensarbete våren 2027 och tar examen samma sommar.",
     ),
     emailMe: say("Email me", "Mejla mig"),
     showEmail: say("Show email address", "Visa mejladressen"),
@@ -29,16 +29,38 @@ export function getPortfolio(locale: Locale) {
 
     thesis: {
       heading: say(
-        "Master thesis: answers about the law, with the source attached",
-        "Examensarbete: svar om lagen, med källan bifogad",
+        "Master thesis: AI advice you can check",
+        "Examensarbete: AI-råd som går att kontrollera",
+      ),
+      where: say("With Brikka Labs, spring 2027", "Med Brikka Labs, våren 2027"),
+      short: say(
+        "How AI that supports decisions in production can explain its answers, and how those answers can be checked and traced. Done with Brikka Labs.",
+        "Hur AI som stödjer beslut i produktion kan förklara sina svar, och hur svaren kan kontrolleras och spåras. Görs med Brikka Labs.",
+      ),
+      text: [
+        say(
+          "AI can help people in a factory decide what to do now and how to plan ahead. A wrong answer can cost material, time or safety, so they need to see what the answer is based on and how certain it is.",
+          "AI kan hjälpa människor i en fabrik att avgöra vad som ska göras nu och hur de ska planera framåt. Ett felaktigt svar kan kosta material, tid eller säkerhet, så de behöver se vad svaret bygger på och hur säkert det är.",
+        ),
+        say(
+          "We are two students doing the thesis together. My part is checking the answers: finding methods that catch claims without support, and making it possible to trace an answer back to the data and the version of the system behind it. My thesis partner focuses on which explanations different users need.",
+          "Vi är två studenter som gör arbetet tillsammans. Min del är att kontrollera svaren: att hitta metoder som upptäcker påståenden utan stöd, och att göra det möjligt att spåra ett svar till de data och den version av systemet som ligger bakom. Min medstudent fokuserar på vilka förklaringar olika användare behöver.",
+        ),
+      ],
+    },
+
+    course: {
+      heading: say(
+        "Project course: answers about the law, with the source attached",
+        "Projektkurs: svar om lagen, med källan bifogad",
       ),
       where: say(
-        "With Brikka Labs, for Thermo Fisher Scientific in Uppsala",
-        "Hos Brikka Labs, för Thermo Fisher Scientific i Uppsala",
+        "Uppsala University with Brikka Labs, for Thermo Fisher Scientific in Uppsala",
+        "Uppsala universitet med Brikka Labs, för Thermo Fisher Scientific i Uppsala",
       ),
       short: say(
-        "An AI assistant that helps Thermo Fisher Scientific in Uppsala find and understand the regulations they follow. Done with Brikka Labs.",
-        "En AI-assistent som hjälper Thermo Fisher Scientific i Uppsala att hitta och förstå reglerna de följer. Görs hos Brikka Labs.",
+        "An AI assistant that helps Thermo Fisher Scientific in Uppsala find and understand the regulations they follow. A group project at Uppsala University, done with Brikka Labs.",
+        "En AI-assistent som hjälper Thermo Fisher Scientific i Uppsala att hitta och förstå reglerna de följer. Ett grupprojekt vid Uppsala universitet, i samarbete med Brikka Labs.",
       ),
       text: [
         say(
@@ -50,8 +72,8 @@ export function getPortfolio(locale: Locale) {
           "Vi bygger en assistent som de kan fråga med vanligt språk. Den hittar reglerna som är relevanta, förklarar hur de gäller och visar styckena den använde. Människor kontrollerar svaret och fattar beslutet.",
         ),
         say(
-          "We are four students on the project. I work on finding the right rules by topic, and on making every answer traceable to its source.",
-          "Vi är fyra studenter i projektet. Jag arbetar med att hitta rätt regler utifrån ämne, och med att varje svar ska gå att spåra till sin källa.",
+          "We are four students in the group. I work on finding the right rules by topic, and on making every answer traceable to its source.",
+          "Vi är fyra studenter i gruppen. Jag arbetar med att hitta rätt regler utifrån ämne, och med att varje svar ska gå att spåra till sin källa.",
         ),
       ],
       demo: {
