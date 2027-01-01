@@ -39,6 +39,8 @@ export async function GET() {
               AS ajax_unlimited,
             CASE WHEN ajax_priority.user_id IS NULL THEN 0 ELSE 1 END
               AS ajax_priority,
+            CASE WHEN user.role = 'admin' THEN 'granted' ELSE COALESCE(ajax_access.state, 'none') END
+              AS ajax_access,
             self_registered.created_at AS registered_at
           FROM user
           LEFT JOIN account_security
@@ -49,6 +51,8 @@ export async function GET() {
             ON ajax_unlimited.user_id = user.id
           LEFT JOIN ajax_priority
             ON ajax_priority.user_id = user.id
+          LEFT JOIN ajax_access
+            ON ajax_access.user_id = user.id
           LEFT JOIN self_registered
             ON self_registered.user_id = user.id
           ORDER BY user.name COLLATE NOCASE, user.username COLLATE NOCASE

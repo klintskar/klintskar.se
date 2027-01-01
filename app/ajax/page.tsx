@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import AjaxChat from "@/app/components/AjaxChat";
 import PageShell from "@/app/components/PageShell";
-import { listChats, messagesLeft } from "@/lib/ajax";
+import { accessOf, listChats, messagesLeft } from "@/lib/ajax";
 import { isModelReady } from "@/lib/ajax-model";
 import { auth } from "@/lib/auth";
 import { mustChangePassword, mustSetUpTwoFactor } from "@/lib/current-user";
@@ -26,6 +26,8 @@ export default async function AjaxPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session && mustChangePassword(session.user.id)) redirect("/my-space/change-password");
   if (session && mustSetUpTwoFactor(session.user)) redirect("/my-space/security");
+  const access = session ? accessOf(session.user) : "signed-out";
+  const allowed = session && access === "granted";
   const ready = await isModelReady();
 
   return (
@@ -45,9 +47,9 @@ export default async function AjaxPage() {
         </div>
         <div className="mt-10">
           <AjaxChat
-            locked={!session} ready={ready}
-            initialChats={session ? listChats(session.user.id).map(({ id, title }) => ({ id, title })) : []}
-            initialLeft={session ? messagesLeft(session.user) : null}
+            access={access} ready={ready}
+            initialChats={allowed ? listChats(session.user.id).map(({ id, title }) => ({ id, title })) : []}
+            initialLeft={allowed ? messagesLeft(session.user) : null}
           />
         </div>
         <dl className="mt-14 grid gap-8 sm:grid-cols-3">

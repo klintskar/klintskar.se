@@ -8,6 +8,7 @@ import Link from "next/link";
 import { getUnreadMessageCount } from "@/lib/messages";
 import { getServerTranslator } from "@/lib/i18n-server";
 import UnreadMessageBadge from "../components/UnreadMessageBadge";
+import { countAccessRequests } from "@/lib/ajax";
 import { canManageCosyCrafts } from "@/lib/cosycrafts";
 import { getServerStatus } from "../lib/server-status";
 
@@ -31,6 +32,7 @@ export default async function MySpacePage() {
 
   const unreadMessages = getUnreadMessageCount(session.user);
   const running = (await getServerStatus()).results.filter((service) => service.online);
+  const ajaxRequests = session.user.role === "admin" ? countAccessRequests() : 0;
   const hasCosyCraftsAccess = canManageCosyCrafts(session.user);
 
   return (
@@ -73,6 +75,7 @@ export default async function MySpacePage() {
               <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-indigo-500/35 to-transparent" />
               <h2 className="relative text-xl font-bold">{t("Manage accounts")}</h2>
               <p className="relative mt-2 leading-7 text-slate-300">{t("Create accounts and manage personalized service access.")}</p>
+              {ajaxRequests > 0 && <p className="relative mt-3 w-fit rounded-full bg-emerald-400 px-3 py-1 text-sm font-bold text-[#050b14]">{t(ajaxRequests === 1 ? "1 wants to use Ajax" : `${ajaxRequests} want to use Ajax`)}</p>}
             </Link>
           )}
           <Link href="/my-space/security" className={tile}>

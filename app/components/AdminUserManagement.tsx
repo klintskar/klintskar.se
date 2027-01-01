@@ -15,6 +15,7 @@ type ManagedUser = {
   cosycrafts_access: number;
   ajax_unlimited: number;
   ajax_priority: number;
+  ajax_access: "none" | "requested" | "granted" | "denied";
   registered_at: number | null;
 };
 
@@ -62,6 +63,8 @@ const auditActionLabels: Record<string, string> = {
   "account.register": "Account created by the user",
   "admin.user.delete": "Account deleted",
   "admin.signup.update": "New accounts opened or closed",
+  "ajax.access.request": "Asked for access to Ajax",
+  "admin.ajax_access.update": "Ajax access updated",
   "admin.ajax_priority.update": "Ajax priority updated",
   "admin.ajax_unlimited.update": "Ajax limit updated",
   "admin.cosycrafts_access.update": "CosyCrafts access updated",
@@ -70,7 +73,7 @@ const auditActionLabels: Record<string, string> = {
   "cosycrafts.product.delete": "CosyCrafts product deleted",
 };
 
-type AjaxSetting = "unlimited" | "priority";
+type AjaxSetting = "access" | "unlimited" | "priority";
 const ajaxSettings = [
   { setting: "priority", column: "ajax_priority", label: "Ajax priority" },
   { setting: "unlimited", column: "ajax_unlimited", label: "Unlimited Ajax" },
@@ -412,6 +415,23 @@ export default function AdminUserManagement({
         </div>
       )}
 
+      {tab === "accounts" && users.some((user) => user.ajax_access === "requested") && (
+        <section className="rounded-3xl border border-emerald-400/40 bg-emerald-400/10 p-7 sm:p-10">
+          <h2 className="text-2xl font-bold">{t("Want to use Ajax")}</h2>
+          <ul className="mt-4 divide-y divide-white/10">
+            {users.filter((user) => user.ajax_access === "requested").map((user) => (
+              <li key={user.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <p className="min-w-0 break-words"><span className="font-semibold">{user.name}</span> <span className="text-slate-300">({user.username ?? t("no username")})</span></p>
+                <div className="flex gap-2">
+                  <button type="button" disabled={working} onClick={() => void setAjaxAccess(user, "access", true)} className="rounded-xl bg-emerald-500 px-5 py-2.5 font-bold text-[#050b14] hover:bg-emerald-400 disabled:opacity-50">{t("Let in")}</button>
+                  <button type="button" disabled={working} onClick={() => void setAjaxAccess(user, "access", false)} className="rounded-xl border border-white/25 px-5 py-2.5 font-semibold hover:bg-white/10 disabled:opacity-50">{t("Say no")}</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className={`${tab === "accounts" ? "" : "hidden"} rounded-3xl border border-white/15 bg-[#0c1626] p-7 shadow-xl shadow-black/20 sm:p-10`}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div><h2 className="text-2xl font-bold">{t("Accounts")}</h2><p className="mt-1 text-sm text-slate-300">{t("Search accounts or filter users who still have a temporary password.")}</p></div>
@@ -480,7 +500,13 @@ export default function AdminUserManagement({
                       {t(user.cosycrafts_access === 1 ? "Remove CosyCrafts access" : "Grant CosyCrafts access")}
                     </button>
                   )}
-                  {user.role !== "admin" && ajaxSettings.map(({ setting, column, label }) => (
+                  {user.role !== "admin" && (
+                    <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-emerald-300 hover:bg-white/10">
+                      <input type="checkbox" disabled={working} checked={user.ajax_access === "granted"} onChange={(event) => void setAjaxAccess(user, "access", event.target.checked)} className="h-4 w-4 accent-emerald-500" />
+                      {t("Ajax access")}
+                    </label>
+                  )}
+                  {user.ajax_access === "granted" && user.role !== "admin" && ajaxSettings.map(({ setting, column, label }) => (
                     <label key={setting} className="flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-emerald-300 hover:bg-white/10">
                       <input type="checkbox" disabled={working} checked={user[column] === 1} onChange={(event) => void setAjaxAccess(user, setting, event.target.checked)} className="h-4 w-4 accent-emerald-500" />
                       {t(label)}

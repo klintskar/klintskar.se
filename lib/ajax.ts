@@ -30,6 +30,26 @@ export class AjaxError extends Error {
 
 type User = { id: string; role?: string | null };
 
+export type AjaxAccess = "none" | "requested" | "granted" | "denied";
+
+/** Administrators are always let in. Everybody else needs their permission. */
+export function accessOf(user: User): AjaxAccess {
+  if (user.role === "admin") return "granted";
+  const row = database.prepare("SELECT state FROM ajax_access WHERE user_id = ?").get(user.id) as { state: AjaxAccess } | undefined;
+  return row?.state ?? "none";
+}
+
+export function requestAccess(user: User) {
+  const added = user.role !== "admin" && database
+    .prepare("INSERT INTO ajax_access (user_id, state, changed_at) VALUES (?, 'requested', ?) ON CONFLICT(user_id) DO NOTHING")
+    .run(user.id, Date.now()).changes > 0;
+  return { access: accessOf(user), added };
+}
+
+export function countAccessRequests() {
+  return (database.prepare("SELECT COUNT(*) AS waiting FROM ajax_access WHERE state = 'requested'").get() as { waiting: number }).waiting;
+}
+
 export function isUnlimited(user: User) {
   return user.role === "admin"
     || Boolean(database.prepare("SELECT 1 FROM ajax_unlimited WHERE user_id = ?").get(user.id));
@@ -133,6 +153,7 @@ function history(chatId: string): ModelMessage[] {
 
 /** Checks the limits and saves the question. Throws before anything is written if it is not allowed. */
 export function startAnswer(user: User, chatId: string | null, prompt: string) {
+  if (accessOf(user) !== "granted") throw new AjaxError("An administrator has to let you in before you can use Ajax.", 403);
   const unlimited = isUnlimited(user);
   if (!unlimited && active.has(user.id)) throw new AjaxError("Ajax is already answering you. Wait until it is done.", 429);
   if (messagesLeft(user) === 0) throw new AjaxError("You have used all your messages for today. Try again tomorrow.", 429);

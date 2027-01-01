@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import type { AjaxEvent, AjaxMessage, Source } from "@/lib/ajax";
+import type { AjaxAccess, AjaxEvent, AjaxMessage, Source } from "@/lib/ajax";
 import AjaxText from "./AjaxText";
 import { useLanguage } from "./LanguageRuntime";
 
@@ -15,16 +15,27 @@ const suggestions = [
   "Give me five building ideas for Minecraft",
   "Help me write a short, polite email",
 ];
+const locks = {
+  "signed-out": { title: "The chat is locked", text: "You need to be signed in with an account to talk to Ajax." },
+  none: { title: "Ask for access", text: "Ajax is only open to accounts that an administrator has let in." },
+  requested: { title: "Your request has been sent", text: "An administrator has to approve it. Come back later to see if you have been let in." },
+  denied: { title: "You do not have access", text: "An administrator has said no or removed your access. Send a message if you think it is a mistake." },
+  granted: { title: "", text: "" },
+};
 const json = { "Content-Type": "application/json", "x-my-space-request": "1" };
 
-/** The chat. Visitors who are not signed in see all of it, but greyed out and locked. */
-export default function AjaxChat({ locked, ready, initialChats, initialLeft }: {
-  locked: boolean;
+/** The chat. Those who have not been let in see all of it, but greyed out and locked. */
+export default function AjaxChat({ access: initialAccess, ready, initialChats, initialLeft }: {
+  access: AjaxAccess | "signed-out";
   ready: boolean;
   initialChats: Chat[];
   initialLeft: number | null;
 }) {
   const { t } = useLanguage();
+  const [access, setAccess] = useState(initialAccess);
+  const [asking, setAsking] = useState(false);
+  const [requestError, setRequestError] = useState("");
+  const locked = access !== "granted";
   const [chats, setChats] = useState(initialChats);
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Shown[]>([]);
@@ -41,6 +52,22 @@ export default function AjaxChat({ locked, ready, initialChats, initialLeft }: {
     if (follow.current) list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [messages, doing]);
   useEffect(() => () => stop.current?.abort(), []);
+
+  async function askForAccess() {
+    setAsking(true);
+    setRequestError("");
+    try {
+      const response = await fetch("/api/ajax/access", { method: "POST", headers: json, body: "{}" });
+      const data = (await response.json()) as { access?: AjaxAccess; error?: string };
+      if (!response.ok || !data.access) setRequestError(data.error ?? "Unable to send the request.");
+      else if (data.access === "granted") window.location.reload();
+      else setAccess(data.access);
+    } catch {
+      setRequestError("The connection was lost. Try again.");
+    } finally {
+      setAsking(false);
+    }
+  }
 
   async function openChat(id: string) {
     if (answering) return;
@@ -208,12 +235,16 @@ export default function AjaxChat({ locked, ready, initialChats, initialLeft }: {
         <div className="absolute inset-0 flex items-center justify-center p-5">
           <div className="w-full max-w-md rounded-3xl border border-white/20 bg-[#050b14] p-7 text-center shadow-2xl shadow-black/60 sm:p-9">
             <svg aria-hidden viewBox="0 0 24 24" className="mx-auto h-10 w-10 text-emerald-300" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-            <h2 className="mt-4 text-2xl font-bold">{t("The chat is locked")}</h2>
-            <p className="mt-3 leading-7 text-slate-300">{t("You need to be signed in with an account to talk to Ajax.")}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <h2 className="mt-4 text-2xl font-bold">{t(locks[access].title)}</h2>
+            <p className="mt-3 leading-7 text-slate-300">{t(locks[access].text)}</p>
+            {access === "none" && (
+              <button type="button" disabled={asking} onClick={() => void askForAccess()} className={`mt-6 rounded-full bg-emerald-500 px-6 py-3 font-bold text-[#050b14] hover:bg-emerald-400 disabled:opacity-50 ${focus}`}>{t("Ask for access")}</button>
+            )}
+            {requestError && <p role="alert" className="mt-4 text-rose-200">{t(requestError)}</p>}
+            {access === "signed-out" && <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link href="/my-space/login" className={`rounded-full bg-emerald-500 px-6 py-3 font-bold text-[#050b14] hover:bg-emerald-400 ${focus}`}>{t("Sign in")}</Link>
               <Link href="/my-space/register" className={`rounded-full border border-white/25 px-6 py-3 font-semibold hover:bg-white/10 ${focus}`}>{t("Create an account")}</Link>
-            </div>
+            </div>}
           </div>
         </div>
       )}

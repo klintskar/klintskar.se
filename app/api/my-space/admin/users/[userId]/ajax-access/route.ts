@@ -14,6 +14,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ user
     const admin = await requireAdmin();
     const { userId } = await params;
     const body = (await request.json()) as { setting?: unknown; granted?: unknown };
+    if (body.setting === "access" && typeof body.granted === "boolean") {
+      const user = database.prepare("SELECT role FROM user WHERE id = ?").get(userId) as { role: string | null } | undefined;
+      if (!user) return NextResponse.json({ error: "User not found." }, { status: 404 });
+      if (user.role === "admin") return NextResponse.json({ error: "Administrators already go first and have no limits." }, { status: 400 });
+      database.prepare(
+        `INSERT INTO ajax_access (user_id, state, changed_at, decided_by_user_id)
+         VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET
+         state = excluded.state, changed_at = excluded.changed_at, decided_by_user_id = excluded.decided_by_user_id`,
+      ).run(userId, body.granted ? "granted" : "denied", Date.now(), admin.id);
+      writeAuditEvent({ actorUserId: admin.id, targetUserId: userId, action: "admin.ajax_access.update", metadata: { granted: body.granted } });
+      return NextResponse.json({ success: true });
+    }
     const table = body.setting === "unlimited" ? "ajax_unlimited" : body.setting === "priority" ? "ajax_priority" : null;
     if (!table || typeof body.granted !== "boolean") return NextResponse.json({ error: "Invalid access selection." }, { status: 400 });
     const user = database.prepare("SELECT id, role FROM user WHERE id = ?").get(userId) as { id: string; role: string | null } | undefined;
