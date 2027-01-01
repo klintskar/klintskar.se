@@ -140,7 +140,6 @@ export default async function Home() {
               <h3 className="text-2xl font-bold">{project.name}</h3>
               <p className="mt-3 mb-4 leading-7 text-slate-300">{project.text}</p>
               <Tech items={project.tech} />
-              {project.href && <p className="mt-4"><a href={project.href} target="_blank" rel="noopener noreferrer" className={textLink}>{about.seeCode}</a></p>}
             </article>
           ))}
         </div>

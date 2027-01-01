@@ -142,7 +142,6 @@ export function getPortfolio(locale: Locale) {
           "En bot som är med i ett Discord-samtal och pratar i realtid. Personligheten är anpassad efter mina vänners humor.",
         ),
         tech: ["LLM", "Discord"],
-        href: null,
       },
       {
         name: say("Networked game", "Nätverksspel"),
@@ -151,7 +150,6 @@ export function getPortfolio(locale: Locale) {
           "Ett spel med separat klient och server som pratar med varandra över nätverket.",
         ),
         tech: ["Python", "Arcade"],
-        href: null,
       },
       {
         name: say("Reference counting in C", "Referensräkning i C"),
@@ -160,7 +158,6 @@ export function getPortfolio(locale: Locale) {
           "Ett bibliotek som håller reda på minne och frigör det när inget längre använder det.",
         ),
         tech: ["C"],
-        href: null,
       },
       {
         name: say("HTTP proxy", "HTTP-proxy"),
@@ -169,10 +166,8 @@ export function getPortfolio(locale: Locale) {
           "En liten proxy som jag skrev för att lära mig hur webbtrafik fungerar under ytan.",
         ),
         tech: ["Python"],
-        href: "https://github.com/klintskar/http-proxy",
       },
     ],
-    seeCode: say("See the code", "Se koden"),
 
     skillsHeading: say("What I work with", "Det jag arbetar med"),
     skills: [
