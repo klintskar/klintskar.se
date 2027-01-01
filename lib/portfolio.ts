@@ -196,6 +196,11 @@ export function getPortfolio(locale: Locale) {
     },
 
     contactHeading: say("Say hello", "Hör av dig"),
+    girlfriend: {
+      text: say("My girlfriend Vera crochets, and sells what she makes on her own site:", "Min flickvän Vera virkar, och säljer sina virkningar på sin egen sida:"),
+      href: "https://cozycrafts.se",
+      label: "cozycrafts.se",
+    },
 
     terminal: {
       label: say("Terminal about Jacob", "Terminal om Jacob"),

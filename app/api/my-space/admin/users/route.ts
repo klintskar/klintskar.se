@@ -33,8 +33,6 @@ export async function GET() {
             user.createdAt AS created_at,
             COALESCE(account_security.must_change_password, 0)
               AS must_change_password,
-            CASE WHEN cosycrafts_access.user_id IS NULL THEN 0 ELSE 1 END
-              AS cosycrafts_access,
             CASE WHEN ajax_unlimited.user_id IS NULL THEN 0 ELSE 1 END
               AS ajax_unlimited,
             CASE WHEN ajax_priority.user_id IS NULL THEN 0 ELSE 1 END
@@ -45,8 +43,6 @@ export async function GET() {
           FROM user
           LEFT JOIN account_security
             ON account_security.user_id = user.id
-          LEFT JOIN cosycrafts_access
-            ON cosycrafts_access.user_id = user.id
           LEFT JOIN ajax_unlimited
             ON ajax_unlimited.user_id = user.id
           LEFT JOIN ajax_priority

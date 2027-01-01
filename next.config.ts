@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The store has moved to a site of its own.
+  async redirects() {
+    return [{ source: "/cosycrafts", destination: "https://cozycrafts.se", permanent: false }];
+  },
+
   // Even if somebody managed to put code on a page, the browser would not fetch or send anything elsewhere.
   // Next.js needs inline scripts. "unsafe-eval" is only for the development server.
   async headers() {

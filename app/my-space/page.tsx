@@ -9,7 +9,6 @@ import { getUnreadMessageCount } from "@/lib/messages";
 import { getServerTranslator } from "@/lib/i18n-server";
 import UnreadMessageBadge from "../components/UnreadMessageBadge";
 import { countAccessRequests } from "@/lib/ajax";
-import { canManageCosyCrafts } from "@/lib/cosycrafts";
 import { getServerStatus } from "../lib/server-status";
 
 const tile =
@@ -33,7 +32,6 @@ export default async function MySpacePage() {
   const unreadMessages = getUnreadMessageCount(session.user);
   const running = (await getServerStatus()).results.filter((service) => service.online);
   const ajaxRequests = session.user.role === "admin" ? countAccessRequests() : 0;
-  const hasCosyCraftsAccess = canManageCosyCrafts(session.user);
 
   return (
     <PageShell active="my-space">
@@ -85,13 +83,6 @@ export default async function MySpacePage() {
               {t(session.user.twoFactorEnabled ? "On. A code from your phone protects your account." : "Off. Protect your account with a code from your phone.")}
             </p>
           </Link>
-          {hasCosyCraftsAccess && (
-            <Link href="/my-space/cosycrafts" className={tile}>
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-pink-500/45 to-transparent" />
-              <h2 className="relative text-xl font-bold">CosyCraftsByVera</h2>
-              <p className="relative mt-2 leading-7 text-slate-300">{t("Manage products, images, prices, sizes, and stock.")}</p>
-            </Link>
-          )}
         </div>
       </section>
     </PageShell>

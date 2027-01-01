@@ -132,7 +132,6 @@ Application data is stored under `APP_DATA_DIR`:
 
 ```text
 app.db
-cosycrafts/
 ```
 
 The data directory, environment files, databases, and secrets are ignored by Git.

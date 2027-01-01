@@ -169,6 +169,7 @@ export default async function Home() {
       <section id="contact" className="border-t border-white/15 py-20 sm:py-28">
         <h2 className={heading}>{about.contactHeading}</h2>
         <p className="mt-6"><HiddenContact code={contact.emailCode} className="text-xl font-bold break-all text-emerald-300 underline decoration-2 underline-offset-8 transition hover:text-white sm:text-4xl">{about.showEmail}</HiddenContact></p>
+        <p className="mt-12 text-slate-300">{about.girlfriend.text} <a href={about.girlfriend.href} className={textLink}>{about.girlfriend.label}</a></p>
       </section>
     </PageShell>
   );

@@ -143,9 +143,9 @@ export function getInformation(locale: Locale) {
           ),
         },
         {
-          title: say("What is CosyCraftsByVera?", "Vad är CosyCraftsByVera?"),
-          text: say("Vera's own page with crocheted things, which lives on this website.", "Veras egen sida med virkade saker, som finns här på hemsidan."),
-          link: { href: "/cosycrafts", label: say("Visit CosyCraftsByVera", "Besök CosyCraftsByVera") },
+          title: say("What is CozyCraftsByVera?", "Vad är CozyCraftsByVera?"),
+          text: say("My girlfriend's own site, where she sells the things she crochets.", "Min flickväns egen sida, där hon säljer sina virkningar."),
+          link: { href: "https://cozycrafts.se", label: say("Visit cozycrafts.se", "Besök cozycrafts.se") },
         },
       ],
     },
