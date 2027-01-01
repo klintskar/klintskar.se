@@ -14,6 +14,10 @@ export type OdysseusEvent = {
   full_command?: string;
   content?: string;
   text?: string;
+  output?: unknown;
+  error?: boolean;
+  processed?: number;
+  total?: number;
   files?: string[];
   documents?: OdysseusDocument[];
   data?: unknown;

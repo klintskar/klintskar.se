@@ -9,21 +9,38 @@ const MAX_CHATS = 50;
 const MAX_WAITING = 6;
 const HISTORY_LENGTH = 14_000;
 const MAX_TOOL_ROUNDS = 4;
+// Ajax may work for a long time on its own, but not forever: the next person in line is waiting.
+const LONGEST_WORK = 60 * 60 * 1000;
+const MAX_STEPS = 400;
+const MAX_STEP_TEXT = 20_000;
+const MAX_ALL_STEPS = 1_500_000;
 const DAY = 24 * 60 * 60 * 1000;
 
 export type Source = { url: string; title: string };
-export type AjaxMessage = { id: number; role: "user" | "assistant"; body: string; sources: Source[]; files: string[] };
+/** One thing Ajax did. "thought" and "said" are its own words on the way, "tool" is something it ran. */
+export type Step = {
+  kind: "thought" | "said" | "tool";
+  name: string;
+  input: string;
+  output: string;
+  state: "working" | "done" | "failed";
+  seconds: number;
+};
+export type AjaxMessage = {
+  id: number; role: "user" | "assistant"; body: string; sources: Source[]; files: string[]; steps: Step[];
+  state: "done" | "working" | "stopped" | "late" | "failed";
+};
+export type Status = { name: "waiting" | "thinking" | "reading" | "writing" | "tool"; place?: number; done?: number; total?: number };
 export type AjaxEvent =
   | { type: "chat"; id: string; title: string }
-  | { type: "waiting"; place: number }
-  | { type: "working" }
-  | { type: "search"; query: string }
-  | { type: "read"; url: string }
-  | { type: "tool"; name: string }
+  // Everything so far. Sent first, so that somebody who comes back sees the whole answer.
+  | { type: "sofar"; text: string; steps: Step[]; status: Status; elapsed: number }
+  | { type: "status"; status: Status }
+  | { type: "step"; index: number; step: Step }
+  | { type: "grow"; index: number; text: string }
   | { type: "text"; text: string }
-  // The finished answer. Odysseus may rewrite what it wrote on the way.
-  | { type: "done"; text: string; sources: Source[]; files: string[]; left: number | null }
-  | { type: "error"; error: string };
+  | { type: "clear" }
+  | { type: "done"; message: Omit<AjaxMessage, "id" | "role">; left: number | null };
 
 export class AjaxError extends Error {
   constructor(message: string, public readonly status: number) {
@@ -74,41 +91,67 @@ export function messagesLeft(user: User) {
 }
 
 export function listChats(userId: string) {
-  return database
+  return (database
     .prepare("SELECT id, title, updated_at FROM ajax_chats WHERE user_id = ? ORDER BY updated_at DESC")
-    .all(userId) as { id: string; title: string; updated_at: number }[];
+    .all(userId) as { id: string; title: string; updated_at: number }[])
+    .map((chat) => ({ ...chat, working: shared.runs.has(chat.id) }));
 }
 
 export function readChat(userId: string, chatId: string): AjaxMessage[] | null {
   if (!database.prepare("SELECT 1 FROM ajax_chats WHERE id = ? AND user_id = ?").get(chatId, userId)) return null;
   const rows = database
-    .prepare("SELECT id, role, body, sources, files FROM ajax_messages WHERE chat_id = ? ORDER BY id")
-    .all(chatId) as (Omit<AjaxMessage, "sources" | "files"> & { sources: string; files: string })[];
-  return rows.map((row) => ({ ...row, sources: JSON.parse(row.sources) as Source[], files: JSON.parse(row.files) as string[] }));
+    .prepare("SELECT id, role, body, sources, files, steps, state FROM ajax_messages WHERE chat_id = ? ORDER BY id")
+    .all(chatId) as (Omit<AjaxMessage, "sources" | "files" | "steps"> & { sources: string; files: string; steps: string })[];
+  return rows.map((row) => ({
+    ...row,
+    sources: JSON.parse(row.sources) as Source[],
+    files: JSON.parse(row.files) as string[],
+    steps: JSON.parse(row.steps) as Step[],
+  }));
 }
 
 export function deleteChat(userId: string, chatId: string) {
+  if (!database.prepare("SELECT 1 FROM ajax_chats WHERE id = ? AND user_id = ?").get(chatId, userId)) return false;
+  shared.runs.get(chatId)?.control.abort();
   const removed = database.prepare("DELETE FROM ajax_chats WHERE id = ? AND user_id = ?").run(chatId, userId).changes > 0;
   if (removed) void forgetInOdysseus(userId, chatId);
   return removed;
 }
 
-// The graphics card answers one person at a time. An answer that has begun is never interrupted.
 type Waiting = { rank: number; start: () => void; moved: (place: number) => void };
-const line: Waiting[] = [];
-const active = new Set<string>();
-let busy = false;
+type Run = {
+  userId: string;
+  control: AbortController;
+  began: number;
+  text: string;
+  steps: Step[];
+  status: Status;
+  listeners: Set<(event: AjaxEvent) => void>;
+};
+type Shared = { line: Waiting[]; active: Map<string, number>; busy: boolean; runs: Map<string, Run> };
 
+// One copy for the whole server, also when pages and routes load this file separately.
+const keeper = globalThis as typeof globalThis & { ajaxShared?: Shared };
+function begin(): Shared {
+  // An answer cannot survive a restart of the website.
+  database.prepare("UPDATE ajax_messages SET state = 'failed' WHERE state = 'working'").run();
+  return { line: [], active: new Map(), busy: false, runs: new Map() };
+}
+const shared = (keeper.ajaxShared ??= begin());
+const { line, active } = shared;
+
+// The graphics card answers one person at a time. An answer that has begun is never interrupted.
 function next() {
   const waiting = line.shift();
-  busy = Boolean(waiting);
+  shared.busy = Boolean(waiting);
   waiting?.start();
   line.forEach((other, index) => other.moved(index + 1));
 }
 
 function takeTurn(rank: number, signal: AbortSignal, moved: (place: number) => void) {
-  if (!busy) {
-    busy = true;
+  signal.throwIfAborted();
+  if (!shared.busy) {
+    shared.busy = true;
     return Promise.resolve();
   }
   return new Promise<void>((resolve, reject) => {
@@ -143,7 +186,7 @@ function instructions() {
 
 function history(chatId: string): ModelMessage[] {
   const rows = database
-    .prepare("SELECT role, body FROM ajax_messages WHERE chat_id = ? ORDER BY id DESC LIMIT 40")
+    .prepare("SELECT role, body FROM ajax_messages WHERE chat_id = ? AND body <> '' ORDER BY id DESC LIMIT 40")
     .all(chatId) as { role: "user" | "assistant"; body: string }[];
   const kept: ModelMessage[] = [];
   let length = 0;
@@ -163,6 +206,8 @@ export function startAnswer(user: User, chatId: string | null, prompt: string) {
   if (!unlimited && active.has(user.id)) throw new AjaxError("Ajax is already answering you. Wait until it is done.", 429);
   if (messagesLeft(user) === 0) throw new AjaxError("You have used all your messages for today. Try again tomorrow.", 429);
   if (!unlimited && rankOf(user) === 2 && line.length >= MAX_WAITING) throw new AjaxError("Many people are using Ajax right now. Try again in a while.", 503);
+
+  if (chatId && shared.runs.has(chatId)) throw new AjaxError("Ajax is already answering in this chat. Wait until it is done.", 409);
 
   const now = Date.now();
   const title = prompt.replace(/\s+/g, " ").slice(0, 60);
@@ -187,69 +232,174 @@ export function startAnswer(user: User, chatId: string | null, prompt: string) {
     }
     return { id, title };
   })();
-  active.add(user.id);
-  return { ...chat, unlimited };
+  active.set(user.id, (active.get(user.id) ?? 0) + 1);
+  const run: Run = {
+    userId: user.id, control: new AbortController(), began: Date.now(), text: "", steps: [], status: { name: "thinking" }, listeners: new Set(),
+  };
+  shared.runs.set(chat.id, run);
+  // The answer belongs to the server. It goes on when the person closes the page.
+  void work(user, { ...chat, unlimited }, run);
+  return chat;
 }
 
-export async function answer(
-  user: User,
-  chat: { id: string; title: string; unlimited: boolean },
-  signal: AbortSignal,
-  send: (event: AjaxEvent) => void,
-) {
-  let text = "";
+/** Hands over what has happened so far and then everything that follows. Returns null when nothing is going on. */
+export function followAnswer(userId: string, chatId: string, listen: (event: AjaxEvent) => void) {
+  const run = shared.runs.get(chatId);
+  if (!run || run.userId !== userId) return null;
+  listen({ type: "sofar", text: run.text, steps: run.steps, status: run.status, elapsed: Date.now() - run.began });
+  run.listeners.add(listen);
+  return () => { run.listeners.delete(listen); };
+}
+
+export function stopAnswer(userId: string, chatId: string) {
+  const run = shared.runs.get(chatId);
+  if (!run || run.userId !== userId) return false;
+  run.control.abort();
+  return true;
+}
+
+/** Keeps the list of steps and tells everybody who is watching. */
+class Progress {
+  private size = 0;
+  private started = Date.now();
+
+  constructor(private readonly run: Run) {}
+
+  send(event: AjaxEvent) {
+    for (const listen of this.run.listeners) listen(event);
+  }
+
+  status(status: Status) {
+    this.run.status = status;
+    this.send({ type: "status", status });
+  }
+
+  private fit(text: string, already = 0) {
+    const room = Math.max(0, Math.min(MAX_STEP_TEXT - already, MAX_ALL_STEPS - this.size));
+    const kept = text.length > room ? text.slice(0, room) : text;
+    this.size += kept.length;
+    return kept;
+  }
+
+  private get last() { return this.run.steps.at(-1); }
+
+  private add(step: Omit<Step, "seconds">) {
+    this.close();
+    if (this.run.steps.length >= MAX_STEPS) return;
+    this.started = Date.now();
+    this.run.steps.push({ ...step, input: this.fit(step.input), output: this.fit(step.output), seconds: 0 });
+    this.send({ type: "step", index: this.run.steps.length - 1, step: this.last! });
+  }
+
+  /** Ends the step that is going on, if there is one. */
+  close(output?: string, failed = false) {
+    const step = this.last;
+    if (!step || step.state !== "working") return;
+    if (output !== undefined) step.output = this.fit(output);
+    step.state = failed ? "failed" : "done";
+    step.seconds = Math.round((Date.now() - this.started) / 100) / 10;
+    this.send({ type: "step", index: this.run.steps.length - 1, step });
+  }
+
+  think(text: string) {
+    if (this.last?.kind !== "thought" || this.last.state !== "working") {
+      if (!text.trim()) return;
+      this.add({ kind: "thought", name: "", input: "", output: "", state: "working" });
+      if (this.run.status.name !== "thinking") this.status({ name: "thinking" });
+    }
+    const step = this.last;
+    if (step?.kind !== "thought") return;
+    const part = this.fit(text, step.output.length);
+    if (!part) return;
+    step.output += part;
+    this.send({ type: "grow", index: this.run.steps.length - 1, text: part });
+  }
+
+  write(text: string) {
+    this.close();
+    if (this.run.status.name !== "writing") this.status({ name: "writing" });
+    this.run.text += text;
+    this.send({ type: "text", text });
+  }
+
+  /** What Ajax wrote before it picked up a tool was not the answer, but a step on the way. */
+  tool(name: string, input: string) {
+    const said = this.run.text.trim();
+    if (said) {
+      this.add({ kind: "said", name: "", input: "", output: said, state: "done" });
+      this.run.text = "";
+      this.send({ type: "clear" });
+    }
+    this.add({ kind: "tool", name: name.slice(0, 60), input, output: "", state: "working" });
+    this.status({ name: "tool" });
+  }
+}
+
+async function work(user: User, chat: { id: string; title: string; unlimited: boolean }, run: Run) {
+  const { control } = run;
+  const progress = new Progress(run);
   let holding = false;
+  let late: NodeJS.Timeout | undefined;
+  let tooLate = false;
+  let state: AjaxMessage["state"] = "working";
   const sources: Source[] = [];
   let files: string[] = [];
-  const write = (part: string) => {
-    text += part;
-    send({ type: "text", text: part });
-  };
+  const { lastInsertRowid: row } = database
+    .prepare("INSERT INTO ajax_messages (chat_id, role, body, state, created_at) VALUES (?, 'assistant', '', 'working', ?)")
+    .run(chat.id, Date.now());
+  const save = () => database.prepare("UPDATE ajax_messages SET body = ?, sources = ?, files = ?, steps = ?, state = ? WHERE id = ?")
+    .run(run.text.trim(), JSON.stringify(sources), JSON.stringify(files), JSON.stringify(run.steps), state, row);
+  // Kept along the way too, in case the website is restarted.
+  const keep = setInterval(() => { try { save(); } catch { /* It is tried again, and once more at the end. */ } }, 20_000);
   try {
-    send({ type: "chat", id: chat.id, title: chat.title });
-    await takeTurn(rankOf(user), signal, (place) => send({ type: "waiting", place }));
+    await takeTurn(rankOf(user), control.signal, (place) => progress.status({ name: "waiting", place }));
     holding = true;
-    signal.throwIfAborted();
-    send({ type: "working" });
-
+    control.signal.throwIfAborted();
+    late = setTimeout(() => { tooLate = true; control.abort(); }, LONGEST_WORK);
+    progress.status({ name: "thinking" });
     if (await isOdysseusReady()) {
-      const made = await answerInOdysseus(user, chat.id, signal, send, sources, (part) => { text = part; });
+      const made = await answerInOdysseus(user, chat.id, control.signal, progress, sources);
       files = made.files;
-      text = made.text;
-      if (!text.trim()) throw new Error("Odysseus gave an empty answer.");
-      send({ type: "done", text, sources, files, left: messagesLeft(user) });
-      return;
-    }
-
-    // Odysseus is asleep. Ajax can still answer on its own, with the web as its only tool.
-    const messages: ModelMessage[] = [{ role: "system", content: instructions() }, ...history(chat.id)];
-    for (let round = 0; ; round += 1) {
-      const turn = await askModel({
-        messages, signal, onText: write, useTools: round < MAX_TOOL_ROUNDS, maxTokens: chat.unlimited ? 4_096 : 1_500,
-      });
-      if (turn.calls.length === 0 || round >= MAX_TOOL_ROUNDS) break;
-      if (turn.text.trim()) write("\n\n");
-      const calls = turn.calls.slice(0, 2);
-      messages.push({ role: "assistant", content: turn.text, tool_calls: calls });
-      for (const call of calls) {
-        messages.push({ role: "tool", tool_call_id: call.id, content: await runTool(call.function, signal, send, sources) });
-      }
-    }
-    if (!text.trim()) throw new Error("The model gave an empty answer.");
-    send({ type: "done", text, sources, files, left: messagesLeft(user) });
+      run.text = made.text;
+    } else await answerAlone(chat, control.signal, progress, sources);
+    if (!run.text.trim()) throw new Error("The model gave an empty answer.");
+    state = "done";
   } catch (error) {
-    if (!signal.aborted) {
+    if (!control.signal.aborted) {
+      state = "failed";
       console.error("Ajax:", error instanceof Error ? error.message : error);
-      send({ type: "error", error: "Ajax could not answer. Try again in a while." });
-    }
+    } else state = tooLate ? "late" : "stopped";
   } finally {
-    active.delete(user.id);
-    // A stopped answer is kept as far as it got. The chat may have been deleted in the meantime.
-    if (text.trim() && database.prepare("SELECT 1 FROM ajax_chats WHERE id = ?").get(chat.id)) {
-      database.prepare("INSERT INTO ajax_messages (chat_id, role, body, sources, files, created_at) VALUES (?, 'assistant', ?, ?, ?, ?)")
-        .run(chat.id, text.trim(), JSON.stringify(sources), JSON.stringify(files), Date.now());
-    }
+    clearInterval(keep);
+    clearTimeout(late);
+    progress.close(undefined, state !== "done");
+    // The chat may have been deleted in the meantime. Then there is nothing left to change.
+    try { save(); } catch (error) { console.error("Ajax: could not save the answer", error instanceof Error ? error.message : error); }
+    const others = (active.get(user.id) ?? 1) - 1;
+    if (others > 0) active.set(user.id, others);
+    else active.delete(user.id);
+    shared.runs.delete(chat.id);
+    progress.send({ type: "done", message: { body: run.text.trim(), sources, files, steps: run.steps, state }, left: messagesLeft(user) });
     if (holding) next();
+  }
+}
+
+/** Odysseus is asleep. Ajax can still answer on its own, with the web as its only tool. */
+async function answerAlone(chat: { id: string; unlimited: boolean }, signal: AbortSignal, progress: Progress, sources: Source[]) {
+  const messages: ModelMessage[] = [{ role: "system", content: instructions() }, ...history(chat.id)];
+  for (let round = 0; ; round += 1) {
+    const turn = await askModel({
+      messages, signal, onText: (text) => progress.write(text), useTools: round < MAX_TOOL_ROUNDS, maxTokens: chat.unlimited ? 4_096 : 1_500,
+    });
+    if (turn.calls.length === 0 || round >= MAX_TOOL_ROUNDS) return;
+    const calls = turn.calls.slice(0, 2);
+    messages.push({ role: "assistant", content: turn.text, tool_calls: calls });
+    for (const call of calls) {
+      progress.tool(call.function.name, call.function.arguments);
+      const content = await runTool(call.function, signal, sources);
+      progress.close(content);
+      messages.push({ role: "tool", tool_call_id: call.id, content });
+    }
   }
 }
 
@@ -258,29 +408,33 @@ function asBlock({ title, language, content }: OdysseusDocument) {
   return `**${title || "Document"}**\n\n${prose ? content : `\`\`\`${language}\n${content}\n\`\`\``}`;
 }
 
-async function answerInOdysseus(
-  user: User, chatId: string, signal: AbortSignal, send: (event: AjaxEvent) => void,
-  sources: Source[], soFar: (text: string) => void,
-) {
+async function answerInOdysseus(user: User, chatId: string, signal: AbortSignal, progress: Progress, sources: Source[]) {
   const { body } = database
     .prepare("SELECT body FROM ajax_messages WHERE chat_id = ? AND role = 'user' ORDER BY id DESC LIMIT 1")
     .get(chatId) as { body: string };
   let text = "";
   for await (const event of askOdysseus(user.id, chatId, body, signal)) {
     if (typeof event.delta === "string") {
-      if (event.thinking || !event.delta) continue;
-      text += event.delta;
-      soFar(text);
-      send({ type: "text", text: event.delta });
+      if (!event.delta) continue;
+      if (event.thinking) progress.think(event.delta);
+      else {
+        text += event.delta;
+        progress.write(event.delta);
+      }
+    } else if (event.type === "prompt_progress" && event.processed !== undefined && event.total !== undefined) {
+      progress.status({ name: "reading", done: event.processed, total: event.total });
     } else if (event.type === "tool_start" && event.tool) {
-      let input: { query?: unknown; url?: unknown } = {};
-      try { input = JSON.parse(event.full_command ?? event.command ?? "{}"); } catch { /* A command, not JSON. */ }
-      if (event.tool === "web_search" && typeof input?.query === "string") send({ type: "search", query: input.query.slice(0, 300) });
-      else if (typeof input?.url === "string") {
-        send({ type: "read", url: input.url.slice(0, 300) });
-        if (event.tool === "web_fetch") addSource(sources, input.url, input.url);
-      } else send({ type: "tool", name: event.tool.slice(0, 60) });
-      if (text && !text.endsWith("\n")) { text += "\n\n"; send({ type: "text", text: "\n\n" }); }
+      const command = event.full_command ?? event.command ?? "";
+      progress.tool(event.tool, command);
+      text = "";
+      if (event.tool === "web_fetch") {
+        let input: { url?: unknown } = {};
+        try { input = JSON.parse(command); } catch { /* A command, not JSON. */ }
+        if (typeof input?.url === "string") addSource(sources, input.url, input.url);
+      }
+    } else if (event.type === "tool_output") {
+      progress.close(typeof event.output === "string" ? event.output : JSON.stringify(event.output ?? ""), Boolean(event.error));
+      progress.status({ name: "thinking" });
     } else if (event.type === "web_sources" && Array.isArray(event.data)) {
       for (const item of event.data as { url?: unknown; title?: unknown }[]) {
         if (typeof item?.url === "string") addSource(sources, item.url, typeof item.title === "string" && item.title ? item.title : item.url);
@@ -301,13 +455,11 @@ function addSource(sources: Source[], url: string, title: string) {
 async function runTool(
   call: { name: string; arguments: string },
   signal: AbortSignal,
-  send: (event: AjaxEvent) => void,
   sources: Source[],
 ) {
   let input: { query?: unknown; url?: unknown };
   try { input = JSON.parse(call.arguments); } catch { return "The tool call could not be read."; }
   if (call.name === "web_search" && typeof input.query === "string") {
-    send({ type: "search", query: input.query.slice(0, 300) });
     const found = await askWeb("/search", { query: input.query }, signal);
     if (!found.results) return found.error ?? "Nothing was found.";
     // A small model likes to guess what a page says. It always gets the text of the best pages, so it does not have to.
@@ -325,7 +477,6 @@ async function runTool(
     ].join("\n\n") || "Nothing was found.";
   }
   if (call.name === "read_page" && typeof input.url === "string") {
-    send({ type: "read", url: input.url.slice(0, 300) });
     const page = await askWeb("/read", { url: input.url }, signal);
     if (!page.text || !page.url) return page.error ?? "The page had no text.";
     const { url } = page;

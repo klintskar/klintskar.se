@@ -49,7 +49,7 @@ export default async function AjaxPage() {
         <div className="mt-10">
           <AjaxChat
             access={access} ready={ready}
-            initialChats={allowed ? listChats(session.user.id).map(({ id, title }) => ({ id, title })) : []}
+            initialChats={allowed ? listChats(session.user.id).map(({ id, title, working }) => ({ id, title, working })) : []}
             initialLeft={allowed ? messagesLeft(session.user) : null}
           />
         </div>
