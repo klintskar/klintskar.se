@@ -13,7 +13,7 @@ const suggestions = [
   "What is happening in the world today?",
   "Explain how a graphics card can run an AI",
   "Give me five building ideas for Minecraft",
-  "Help me write a short, polite email",
+  "Write a Python script that draws a tree, and run it",
 ];
 const locks = {
   "signed-out": { title: "The chat is locked", text: "You need to be signed in with an account to talk to Ajax." },
@@ -21,6 +21,12 @@ const locks = {
   requested: { title: "Your request has been sent", text: "An administrator has to approve it. Come back later to see if you have been let in." },
   denied: { title: "You do not have access", text: "An administrator has said no or removed your access. Send a message if you think it is a mistake." },
   granted: { title: "", text: "" },
+};
+const tools: Record<string, string> = {
+  bash: "Running a command", python: "Running code", create_document: "Writing a document", update_document: "Editing a document",
+  edit_document: "Editing a document", write_file: "Writing a file", edit_file: "Editing a file", apply_patch: "Editing a file",
+  read_file: "Reading a file", private_browser: "Using the browser", get_weather: "Checking the weather", youtube_tool: "Looking at YouTube",
+  manage_notes: "Working with notes", manage_memory: "Remembering", trigger_research: "Researching", manage_research: "Researching", update_plan: "Planning",
 };
 const json = { "Content-Type": "application/json", "x-my-space-request": "1" };
 
@@ -103,14 +109,15 @@ export default function AjaxChat({ access: initialAccess, ready, initialChats, i
     else if (event.type === "working") setDoing("Thinking…");
     else if (event.type === "search") setDoing(`Searching for ${event.query}`);
     else if (event.type === "read") setDoing(`Reading ${event.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]}`);
+    else if (event.type === "tool") setDoing(tools[event.name] ?? "Using a tool");
     else if (event.type === "error") setError(event.error);
     else {
-      if (event.type === "text") setDoing("");
+      if (event.type === "text") setDoing("Writing…");
       else setLeft(event.left);
       setMessages((current) => {
         const last = current[current.length - 1];
-        const base: Shown = last?.role === "assistant" ? last : { role: "assistant", body: "", sources: [] };
-        const changed = event.type === "text" ? { ...base, body: base.body + event.text } : { ...base, sources: event.sources };
+        const base: Shown = last?.role === "assistant" ? last : { role: "assistant", body: "", sources: [], files: [] };
+        const changed = event.type === "text" ? { ...base, body: base.body + event.text } : { ...base, body: event.text, sources: event.sources, files: event.files };
         return [...(last?.role === "assistant" ? current.slice(0, -1) : current), changed];
       });
     }
@@ -134,7 +141,7 @@ export default function AjaxChat({ access: initialAccess, ready, initialChats, i
         return;
       }
       setDraft("");
-      setMessages((current) => [...current, { role: "user", body: message, sources: [] }]);
+      setMessages((current) => [...current, { role: "user", body: message, sources: [], files: [] }]);
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
       for (;;) {
@@ -205,6 +212,16 @@ export default function AjaxChat({ access: initialAccess, ready, initialChats, i
               <article key={index} className="max-w-3xl">
                 <AjaxText text={message.body} />
                 {message.sources.length > 0 && <Sources sources={message.sources} label={t("Pages Ajax read")} />}
+                {message.files.length > 0 && (
+                  <div className="mt-4 text-sm">
+                    <p className="text-slate-400">{t("Files Ajax made")}</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {message.files.map((file) => (
+                        <li key={file} className="max-w-full"><a href={`/api/ajax/file?name=${encodeURIComponent(file)}`} download className={`block truncate rounded-xl border border-white/20 px-4 py-2.5 font-semibold text-emerald-300 hover:bg-white/5 ${focus}`}>{file}</a></li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </article>
             ))}
             {doing && <p role="status" className="flex items-center gap-3 text-slate-300"><span aria-hidden className="status-pulse h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400" /><span className="min-w-0 truncate">{t(doing)}</span></p>}

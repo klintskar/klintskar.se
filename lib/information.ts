@@ -186,8 +186,8 @@ export function getInformation(locale: Locale) {
         {
           title: say("When you talk to Ajax", "När du pratar med Ajax"),
           text: say(
-            "Your chats, until you delete them. The AI runs on my computer, so they are not sent to an AI company. When Ajax looks something up, the search goes to DuckDuckGo and the pages it reads, without your name or IP address. I don't read your chats, but as the owner of the computer I technically could.",
-            "Dina chattar, tills du raderar dem. AI:n körs på min dator, så de skickas inte till något AI-företag. När Ajax letar upp något går sökningen till DuckDuckGo och sidorna den läser, utan ditt namn eller din IP-adress. Jag läser inte dina chattar, men som ägare av datorn skulle jag rent tekniskt kunna göra det.",
+            "Your chats, until you delete them. The AI runs on my computer, so they are not sent to an AI company. Files and notes that Ajax makes for you are also saved. When Ajax looks something up, the search goes to search engines such as Google and DuckDuckGo and to the pages it reads, without your name. I don't read your chats, but as the owner of the computer I technically could.",
+            "Dina chattar, tills du raderar dem. AI:n körs på min dator, så de skickas inte till något AI-företag. Filer och anteckningar som Ajax gör åt dig sparas också. När Ajax letar upp något går sökningen till sökmotorer som Google och DuckDuckGo och till sidorna den läser, utan ditt namn. Jag läser inte dina chattar, men som ägare av datorn skulle jag rent tekniskt kunna göra det.",
           ),
         },
         {

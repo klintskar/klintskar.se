@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { askModel, askWeb, type ModelMessage } from "./ajax-model";
 import { database } from "./database";
+import { askOdysseus, forgetInOdysseus, isOdysseusReady, type OdysseusDocument } from "./odysseus";
 
 export const MAX_PROMPT_LENGTH = 4_000;
 export const MESSAGES_PER_DAY = 30;
@@ -11,15 +12,17 @@ const MAX_TOOL_ROUNDS = 4;
 const DAY = 24 * 60 * 60 * 1000;
 
 export type Source = { url: string; title: string };
-export type AjaxMessage = { id: number; role: "user" | "assistant"; body: string; sources: Source[] };
+export type AjaxMessage = { id: number; role: "user" | "assistant"; body: string; sources: Source[]; files: string[] };
 export type AjaxEvent =
   | { type: "chat"; id: string; title: string }
   | { type: "waiting"; place: number }
   | { type: "working" }
   | { type: "search"; query: string }
   | { type: "read"; url: string }
+  | { type: "tool"; name: string }
   | { type: "text"; text: string }
-  | { type: "done"; sources: Source[]; left: number | null }
+  // The finished answer. Odysseus may rewrite what it wrote on the way.
+  | { type: "done"; text: string; sources: Source[]; files: string[]; left: number | null }
   | { type: "error"; error: string };
 
 export class AjaxError extends Error {
@@ -79,13 +82,15 @@ export function listChats(userId: string) {
 export function readChat(userId: string, chatId: string): AjaxMessage[] | null {
   if (!database.prepare("SELECT 1 FROM ajax_chats WHERE id = ? AND user_id = ?").get(chatId, userId)) return null;
   const rows = database
-    .prepare("SELECT id, role, body, sources FROM ajax_messages WHERE chat_id = ? ORDER BY id")
-    .all(chatId) as (Omit<AjaxMessage, "sources"> & { sources: string })[];
-  return rows.map((row) => ({ ...row, sources: JSON.parse(row.sources) as Source[] }));
+    .prepare("SELECT id, role, body, sources, files FROM ajax_messages WHERE chat_id = ? ORDER BY id")
+    .all(chatId) as (Omit<AjaxMessage, "sources" | "files"> & { sources: string; files: string })[];
+  return rows.map((row) => ({ ...row, sources: JSON.parse(row.sources) as Source[], files: JSON.parse(row.files) as string[] }));
 }
 
 export function deleteChat(userId: string, chatId: string) {
-  return database.prepare("DELETE FROM ajax_chats WHERE id = ? AND user_id = ?").run(chatId, userId).changes > 0;
+  const removed = database.prepare("DELETE FROM ajax_chats WHERE id = ? AND user_id = ?").run(chatId, userId).changes > 0;
+  if (removed) void forgetInOdysseus(userId, chatId);
+  return removed;
 }
 
 // The graphics card answers one person at a time. An answer that has begun is never interrupted.
@@ -195,6 +200,7 @@ export async function answer(
   let text = "";
   let holding = false;
   const sources: Source[] = [];
+  let files: string[] = [];
   const write = (part: string) => {
     text += part;
     send({ type: "text", text: part });
@@ -206,6 +212,16 @@ export async function answer(
     signal.throwIfAborted();
     send({ type: "working" });
 
+    if (await isOdysseusReady()) {
+      const made = await answerInOdysseus(user, chat.id, signal, send, sources, (part) => { text = part; });
+      files = made.files;
+      text = made.text;
+      if (!text.trim()) throw new Error("Odysseus gave an empty answer.");
+      send({ type: "done", text, sources, files, left: messagesLeft(user) });
+      return;
+    }
+
+    // Odysseus is asleep. Ajax can still answer on its own, with the web as its only tool.
     const messages: ModelMessage[] = [{ role: "system", content: instructions() }, ...history(chat.id)];
     for (let round = 0; ; round += 1) {
       const turn = await askModel({
@@ -220,7 +236,7 @@ export async function answer(
       }
     }
     if (!text.trim()) throw new Error("The model gave an empty answer.");
-    send({ type: "done", sources, left: messagesLeft(user) });
+    send({ type: "done", text, sources, files, left: messagesLeft(user) });
   } catch (error) {
     if (!signal.aborted) {
       console.error("Ajax:", error instanceof Error ? error.message : error);
@@ -230,11 +246,52 @@ export async function answer(
     active.delete(user.id);
     // A stopped answer is kept as far as it got. The chat may have been deleted in the meantime.
     if (text.trim() && database.prepare("SELECT 1 FROM ajax_chats WHERE id = ?").get(chat.id)) {
-      database.prepare("INSERT INTO ajax_messages (chat_id, role, body, sources, created_at) VALUES (?, 'assistant', ?, ?, ?)")
-        .run(chat.id, text.trim(), JSON.stringify(sources), Date.now());
+      database.prepare("INSERT INTO ajax_messages (chat_id, role, body, sources, files, created_at) VALUES (?, 'assistant', ?, ?, ?, ?)")
+        .run(chat.id, text.trim(), JSON.stringify(sources), JSON.stringify(files), Date.now());
     }
     if (holding) next();
   }
+}
+
+function asBlock({ title, language, content }: OdysseusDocument) {
+  const prose = !language || ["markdown", "md", "text", "plaintext", "email"].includes(language.toLowerCase());
+  return `**${title || "Document"}**\n\n${prose ? content : `\`\`\`${language}\n${content}\n\`\`\``}`;
+}
+
+async function answerInOdysseus(
+  user: User, chatId: string, signal: AbortSignal, send: (event: AjaxEvent) => void,
+  sources: Source[], soFar: (text: string) => void,
+) {
+  const { body } = database
+    .prepare("SELECT body FROM ajax_messages WHERE chat_id = ? AND role = 'user' ORDER BY id DESC LIMIT 1")
+    .get(chatId) as { body: string };
+  let text = "";
+  for await (const event of askOdysseus(user.id, chatId, body, signal)) {
+    if (typeof event.delta === "string") {
+      if (event.thinking || !event.delta) continue;
+      text += event.delta;
+      soFar(text);
+      send({ type: "text", text: event.delta });
+    } else if (event.type === "tool_start" && event.tool) {
+      let input: { query?: unknown; url?: unknown } = {};
+      try { input = JSON.parse(event.full_command ?? event.command ?? "{}"); } catch { /* A command, not JSON. */ }
+      if (event.tool === "web_search" && typeof input?.query === "string") send({ type: "search", query: input.query.slice(0, 300) });
+      else if (typeof input?.url === "string") {
+        send({ type: "read", url: input.url.slice(0, 300) });
+        if (event.tool === "web_fetch") addSource(sources, input.url, input.url);
+      } else send({ type: "tool", name: event.tool.slice(0, 60) });
+      if (text && !text.endsWith("\n")) { text += "\n\n"; send({ type: "text", text: "\n\n" }); }
+    } else if (event.type === "web_sources" && Array.isArray(event.data)) {
+      for (const item of event.data as { url?: unknown; title?: unknown }[]) {
+        if (typeof item?.url === "string") addSource(sources, item.url, typeof item.title === "string" && item.title ? item.title : item.url);
+      }
+    } else if (event.type === "box_error") throw new Error("Odysseus could not answer.");
+    else if (event.type === "box_done") {
+      const documents = (event.documents ?? []).map(asBlock);
+      return { text: [event.text?.trim() || text.trim(), ...documents].filter(Boolean).join("\n\n"), files: event.files ?? [] };
+    }
+  }
+  throw new Error("Odysseus stopped in the middle of an answer.");
 }
 
 function addSource(sources: Source[], url: string, title: string) {

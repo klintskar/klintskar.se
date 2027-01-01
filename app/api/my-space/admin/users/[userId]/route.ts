@@ -1,3 +1,4 @@
+import { forgetInOdysseus } from "@/lib/odysseus";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { accessErrorResponse } from "@/lib/api-errors";
@@ -86,6 +87,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
       database.prepare("DELETE FROM login_security WHERE username = ?").run(target.username ?? "");
       database.prepare("DELETE FROM user WHERE id = ?").run(userId);
     })();
+    void forgetInOdysseus(userId);
     writeAuditEvent({
       actorUserId: admin.id,
       action: "admin.user.delete",
