@@ -4,6 +4,7 @@ import { getServerOverview, type ManagedServer } from "@/lib/server-manager";
 const CHECK_COOLDOWN_MS = 5_000;
 const publicServerAddress = "klintskar.se";
 const minecraftDefaultPort = 25565;
+const websites = ["klintskar", "cozycrafts"];
 
 export type ServiceStatus = {
   name: string;
@@ -38,7 +39,7 @@ function describe(server: ManagedServer): ServiceStatus {
       ? server.kind
       : server.id === "bluemap"
         ? "map"
-        : server.id === "klintskar"
+        : websites.includes(server.id)
           ? "website"
           : "service";
   return {
