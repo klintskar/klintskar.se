@@ -10,6 +10,7 @@ const swedish: Record<string, string> = {
   "Sign in to play": "Logga in för att spela",
   "Coming soon": "Kommer snart",
   "Loading the game": "Laddar spelet",
+  "The browser draws without your graphics card, so the game may be slow. Turn on graphics acceleration in the browser's settings, and restart it.": "Webbläsaren ritar utan grafikkortet, så spelet kan gå trögt. Slå på grafikacceleration i webbläsarens inställningar och starta om den.",
   "The game is already open in another tab.": "Spelet är redan öppet i en annan flik.",
   "Your world is not saved to your account right now, only in this browser.": "Din värld sparas inte i ditt konto just nu, bara i den här webbläsaren.",
   "No contact with the website.": "Ingen kontakt med hemsidan.",

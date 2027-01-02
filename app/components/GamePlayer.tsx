@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
-import { canRunGodot, startGodot, worldFolder } from "@/lib/games/godot";
+import { canRunGodot, drawsWithoutGraphicsCard, startGodot, worldFolder } from "@/lib/games/godot";
 import { startGameHost } from "@/lib/games/host";
 import { GameSync, NotSavedError } from "@/lib/games/sync";
 import { useLanguage } from "./LanguageRuntime";
@@ -36,6 +36,7 @@ export default function GamePlayer({ id, name, logo, projectName, userId, sizes 
   const [sync, setSync] = useState<GameSync | null>(null);
   const [error, setError] = useState("");
   const [notSaved, setNotSaved] = useState("");
+  const [slow, setSlow] = useState(false);
   const files = `/api/games/${id}/build/index`;
 
   async function start() {
@@ -58,6 +59,7 @@ export default function GamePlayer({ id, name, logo, projectName, userId, sizes 
       });
       await startGodot({ canvas: canvas.current, files, sizes, saved, onProgress: setProgress });
       setSync(worlds);
+      setSlow(drawsWithoutGraphicsCard());
     } catch (reason) {
       console.error(reason);
       setError(FAILED);
@@ -84,6 +86,12 @@ export default function GamePlayer({ id, name, logo, projectName, userId, sizes 
       {notSaved && (
         <p role="alert" className="absolute inset-x-0 bottom-0 bg-rose-950 px-5 py-3 text-center text-rose-100">
           {t("Your world is not saved to your account right now, only in this browser.")} {t(notSaved)}
+        </p>
+      )}
+      {slow && (
+        <p role="status" className="absolute inset-x-0 top-0 flex items-center justify-center gap-4 bg-amber-950 px-5 py-3 text-center text-amber-100">
+          {t("The browser draws without your graphics card, so the game may be slow. Turn on graphics acceleration in the browser's settings, and restart it.")}
+          <button type="button" onClick={() => setSlow(false)} className="font-semibold underline underline-offset-4">{t("Close")}</button>
         </p>
       )}
       {!sync && (
