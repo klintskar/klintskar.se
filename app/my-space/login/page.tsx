@@ -18,6 +18,17 @@ export default function MySpaceLoginPage() {
   const [useBackup, setUseBackup] = useState(false);
   const [trustDevice, setTrustDevice] = useState(false);
 
+  /** Somebody who wanted to play a game comes back to it. No other address is accepted. */
+  function goOn() {
+    const next = new URLSearchParams(window.location.search).get("next") ?? "";
+    if (/^\/games\/[a-z0-9-]+$/.test(next)) {
+      window.location.assign(next);
+      return;
+    }
+    router.push("/my-space");
+    router.refresh();
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -41,8 +52,7 @@ export default function MySpaceLoginPage() {
       return;
     }
 
-    router.push("/my-space");
-    router.refresh();
+    goOn();
   }
 
   async function handleCode(event: FormEvent<HTMLFormElement>) {
@@ -65,8 +75,7 @@ export default function MySpaceLoginPage() {
       return;
     }
 
-    router.push("/my-space");
-    router.refresh();
+    goOn();
   }
 
   return (

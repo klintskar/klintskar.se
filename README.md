@@ -15,6 +15,7 @@ permissions, backups and servers work in practice.
 - A 3D map of our Minecraft world
 
 **With an account**
+- **Games:** play my own games in the browser, with the worlds saved in the account
 - **Server manager:** start, stop, back up and configure Minecraft and ARK servers from the browser. Each permission is
   given per person and per server.
 - **Ajax:** an AI chat with a language model that runs on the same computer, with a queue, daily limits and web search
@@ -132,6 +133,10 @@ Application data is stored under `APP_DATA_DIR`:
 
 ```text
 app.db
+games/<id>/     index.js, index.wasm, index.pck and the audio worklets
 ```
+
+`games/<id>` holds a game from `lib/games/catalogue.ts`, exported from Godot for the web without threads. Until the files are
+there, the page says that the game is coming soon.
 
 The data directory, environment files, databases, and secrets are ignored by Git.

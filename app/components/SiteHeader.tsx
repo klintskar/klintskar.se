@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useLanguage } from "./LanguageRuntime";
 
-export type SiteSection = "home" | "my-space" | "ajax" | "server-status" | "bilum-map" | "information";
+export type SiteSection = "home" | "my-space" | "games" | "ajax" | "server-status" | "bilum-map" | "information";
 
 const navigation = [
   { label: "Home", href: "/", key: "home" },
   { label: "My space", href: "/my-space", key: "my-space" },
+  { label: "Games", href: "/games", key: "games" },
   { label: "Ajax", href: "/ajax", key: "ajax" },
   { label: "Server status", href: "/status", key: "server-status" },
   { label: "BILUM map", href: "/bilum-map", key: "bilum-map" },

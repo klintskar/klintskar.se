@@ -193,8 +193,8 @@ export function getInformation(locale: Locale) {
         {
           title: say("When you play", "När du spelar"),
           text: say(
-            "The game servers save your player name, your character and, in their logs, chat and IP address.",
-            "Spelservrarna sparar ditt spelarnamn, din figur och, i sina loggar, chatt och IP-adress.",
+            "The game servers save your player name, your character and, in their logs, chat and IP address. Worlds from the games on this website are saved in your account until you delete them.",
+            "Spelservrarna sparar ditt spelarnamn, din figur och, i sina loggar, chatt och IP-adress. Världar från spelen på den här hemsidan sparas i ditt konto tills du raderar dem.",
           ),
         },
       ],
