@@ -20,7 +20,7 @@ export function getGames(locale: Locale) {
         "Du är ett skogsväsen. Bli vän med vilda djur, bygg ett mysigt hem åt dem och jaga ut byggarbetarna ur skogen.",
       ),
       facts: [
-        say("One player", "En spelare"),
+        say("1 to 4 players", "1 till 4 spelare"),
         say("Worlds saved in your account", "Världar sparas i ditt konto"),
         say("Keyboard and mouse", "Tangentbord och mus"),
         say("In English", "På engelska"),

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import { canRunGodot, startGodot, worldFolder } from "@/lib/games/godot";
+import { startGameHost } from "@/lib/games/host";
 import { GameSync, NotSavedError } from "@/lib/games/sync";
 import { useLanguage } from "./LanguageRuntime";
 
@@ -51,6 +52,10 @@ export default function GamePlayer({ id, name, logo, projectName, userId, sizes 
     try {
       const worlds = new GameSync(id, worldFolder(projectName), userId);
       const saved = await worlds.prepare();
+      startGameHost(id, () => {
+        // What is not sent now is sent the next time, so nothing is lost if this fails.
+        void worlds.update().catch(() => {}).then(() => window.location.assign("/games"));
+      });
       await startGodot({ canvas: canvas.current, files, sizes, saved, onProgress: setProgress });
       setSync(worlds);
     } catch (reason) {
